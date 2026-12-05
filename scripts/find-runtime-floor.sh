@@ -27,12 +27,11 @@ recorded_floor() {
     grep "^$1 *= *\"" "$FLOORS_FILE" | sed 's/.*"\(.*\)".*/\1/'
 }
 
-# Map runtime name → MISE env-var name.
-mise_var_for() {
+# Map runtime name → mise tool name.
+mise_tool_for() {
     case "$1" in
-    nodejs) echo MISE_NODE_VERSION ;;
-    deno) echo MISE_DENO_VERSION ;;
-    bun) echo MISE_BUN_VERSION ;;
+    nodejs) echo node ;;
+    *) echo "$1" ;;
     esac
 }
 
@@ -51,13 +50,15 @@ available_versions() {
 test_version() {
     runtime=$1
     version=$2
-    var=$(mise_var_for "$runtime")
+    tool=$(mise_tool_for "$runtime")
 
     if ! mise install "${runtime}@${version}" >/dev/null 2>&1; then
         echo "INSTALL_FAIL"
         return
     fi
-    if env "$var=$version" gleam test --runtime "$runtime" >/dev/null 2>&1; then
+    # PASS needs exit 0 AND gleeunit's summary: runs that die quietly exit 0.
+    if mise exec "${tool}@${version}" -- gleam test --runtime "$runtime" 2>&1 |
+        grep -E '[0-9]+ passed, no failures' >/dev/null; then
         echo "PASS"
     else
         echo "FAIL"

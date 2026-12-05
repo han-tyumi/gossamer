@@ -19,8 +19,12 @@ build:
 [group('test')]
 test runtime="deno nodejs bun":
     #!/usr/bin/env bash
-    set -e
-    for r in {{ runtime }}; do gleam test --runtime "$r"; done
+    set -eo pipefail
+    # A run that dies quietly can exit 0 without a summary; require it.
+    for r in {{ runtime }}; do
+      gleam test --runtime "$r" | tee /dev/stderr | grep -E '[0-9]+ passed, no failures' >/dev/null \
+        || { echo "$r: no 'N passed, no failures' summary" >&2; exit 1; }
+    done
 
 [group('test')]
 examples:

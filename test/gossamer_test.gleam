@@ -5,6 +5,9 @@ import gleeunit/should
 import gossamer
 
 pub fn main() {
+  // Keep the event loop alive: tests that wait only on unref'd timers
+  // (AbortSignal.timeout) would otherwise let Node exit 0 mid-run.
+  gossamer.set_interval(duration.hours(1), fn() { Nil })
   gleeunit.main()
 }
 
