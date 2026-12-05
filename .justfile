@@ -14,7 +14,7 @@ clean:
 build:
     deno task build
     gleam build
-    cp -r patch/* build/
+    for dir in build/dev/javascript/*/; do echo 'export * from "../prelude.d.mts";' > "${dir}gleam.d.mts"; done
 
 [group('test')]
 test runtime="deno nodejs bun":
@@ -39,7 +39,7 @@ check:
 
 [group('build')]
 format:
-    deno fmt -q .claude .github .vscode docs examples patch src test *.md *.ts deno.json
+    deno fmt -q .claude .github .vscode docs examples src test *.md *.ts deno.json
     gleam format
     just --fmt
 

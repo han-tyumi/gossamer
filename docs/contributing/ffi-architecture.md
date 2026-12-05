@@ -68,9 +68,11 @@ from each file's build output location.
 
 ## Build workarounds
 
-- `patch/` overrides Gleam-generated `gleam.d.mts` files that have duplicate
-  exports (Gleam compiler issue with `prelude.mjs` + `prelude.d.mts`
-  re-exports).
+- `just build` overwrites the Gleam-generated `gleam.d.mts` in every package
+  directory under `build/dev/javascript/` with a single re-export of
+  `prelude.d.mts`, working around duplicate exports (Gleam compiler issue with
+  `prelude.mjs` + `prelude.d.mts` re-exports). It covers every package, so new
+  dependencies need no extra setup.
 - `prelude.d.ts` is module augmentation that bridges `$/prelude.mjs` to
   `$/prelude.d.mts` for correct generic type resolution.
 
