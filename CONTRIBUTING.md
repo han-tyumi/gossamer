@@ -60,6 +60,29 @@ For a release whose changelog entry is hand-curated (like 10.0.0), commit the
 `CHANGELOG.md` section and `gleam.toml` version by hand and drop the
 `PrepareRelease` step for that run.
 
+### Releasing from GitHub Actions
+
+Without the Mac, the `release` workflow runs the same `knope release` workflow
+on a GitHub runner: Actions tab → **release** → **Run workflow** on `main`, then
+approve the run when it waits on the `hex` environment. The workflow refuses any
+other ref and commits as `github-actions[bot]`; it skips lefthook's hooks, and
+publishes with the `HEXPM_API_KEY` secret rather than the Keychain or OAuth
+login.
+
+One-time setup:
+
+1. Create an API key in your Hex account settings with write permission (the
+   `gleam` CLI has no command for this).
+2. Create a `hex` environment (Settings → Environments) with yourself as a
+   required reviewer.
+3. Add the key to that environment as a `HEXPM_API_KEY` secret.
+4. If `main` is protected, allow the workflow's token to push to it.
+
+The release commit is pushed with the workflow's token, and pushes made that way
+do not trigger the `test` workflow, so that commit gets no CI run (the gate
+already ran as part of the release). The workflow can't be run until it exists
+on `main`.
+
 ## Conventions for adding bindings
 
 Detailed conventions live under [`docs/contributing/`](./docs/contributing/).
