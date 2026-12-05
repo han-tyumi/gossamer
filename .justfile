@@ -48,13 +48,9 @@ format:
     gleam format
     just --fmt
 
-# --target sidesteps a compiler defect: the docs command resets the
-# prod build cache for Erlang unless a target is given, so on this
-# JavaScript-target package a second warm-cache run renders no module
-# pages. Tracked at https://github.com/gleam-lang/gleam/issues/5941.
 [group('release')]
 docs:
-    gleam docs build --target javascript
+    gleam docs build
 
 # Read-only drift report (tools, deps, actions, upstream issues, compiler).
 # Pass --check to exit 1 when anything is outdated.
