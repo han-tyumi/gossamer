@@ -4,5 +4,5 @@
 
 [floors]
 nodejs = "24.7.0"
-deno = "2.6.6"
+deno = "2.8.2"
 bun = "1.4.0"
