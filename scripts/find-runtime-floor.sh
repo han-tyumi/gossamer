@@ -20,6 +20,10 @@
 
 set -uo pipefail
 
+# Per-version run limit, where a timeout command exists (GNU or Homebrew).
+TIMEOUT=$(command -v timeout || command -v gtimeout || true)
+[ -n "$TIMEOUT" ] && TIMEOUT="$TIMEOUT 120"
+
 FLOORS_FILE="$(cd "$(dirname "$0")/.." && pwd)/runtime.toml"
 
 # Read recorded floor for a runtime from runtime.toml's [floors] table.
@@ -57,7 +61,8 @@ test_version() {
         return
     fi
     # PASS needs exit 0 AND gleeunit's summary: runs that die quietly exit 0.
-    if mise exec "${tool}@${version}" -- gleam test --runtime "$runtime" 2>&1 |
+    # A hang (event loop kept alive past a stuck test) counts as FAIL.
+    if $TIMEOUT mise exec "${tool}@${version}" -- gleam test --runtime "$runtime" 2>&1 |
         grep -E '[0-9]+ passed, no failures' >/dev/null; then
         echo "PASS"
     else
