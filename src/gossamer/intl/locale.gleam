@@ -6,6 +6,7 @@
 
 import gleam/option.{type Option, None, Some}
 import gossamer/intl.{type CaseFirst, type HourCycle}
+import gossamer/time_extra.{type Weekday}
 
 /// A parsed BCP 47 locale identifier with optional extension subtags.
 ///
@@ -58,6 +59,10 @@ pub type Info {
     /// The preferred collation identifier (e.g., `"phonebk"`,
     /// `"pinyin"`).
     collation: Option(String),
+    /// The preferred first day of the week. `None` when the locale
+    /// carries no `-u-fw-` extension; the locale's default is then
+    /// available from [`week_info`](#week_info).
+    first_day_of_week: Option(Weekday),
     /// The preferred hour cycle.
     hour_cycle: Option(HourCycle),
     /// The preferred numbering-system identifier (e.g., `"latn"`,
@@ -78,6 +83,7 @@ pub opaque type Builder {
     calendar: Option(String),
     case_first: Option(CaseFirst),
     collation: Option(String),
+    first_day_of_week: Option(Weekday),
     hour_cycle: Option(HourCycle),
     language: Option(String),
     numbering_system: Option(String),
@@ -96,6 +102,7 @@ pub fn new(tag: String) -> Builder {
     calendar: None,
     case_first: None,
     collation: None,
+    first_day_of_week: None,
     hour_cycle: None,
     language: None,
     numbering_system: None,
@@ -123,6 +130,16 @@ pub fn with_case_first(builder: Builder, case_first: CaseFirst) -> Builder {
 ///
 pub fn with_collation(builder: Builder, collation: String) -> Builder {
   Builder(..builder, collation: Some(collation))
+}
+
+/// Overrides the preferred first day of the week (the `-u-fw-`
+/// extension).
+///
+pub fn with_first_day_of_week(
+  builder: Builder,
+  first_day_of_week: Weekday,
+) -> Builder {
+  Builder(..builder, first_day_of_week: Some(first_day_of_week))
 }
 
 /// Overrides the preferred hour cycle.
@@ -176,6 +193,7 @@ pub fn build(builder: Builder) -> Result(Locale, Nil) {
     builder.calendar,
     builder.case_first,
     builder.collation,
+    builder.first_day_of_week,
     builder.hour_cycle,
     builder.language,
     builder.numbering_system,
@@ -192,6 +210,7 @@ pub fn do_build(
   calendar: Option(String),
   case_first: Option(CaseFirst),
   collation: Option(String),
+  first_day_of_week: Option(Weekday),
   hour_cycle: Option(HourCycle),
   language: Option(String),
   numbering_system: Option(String),

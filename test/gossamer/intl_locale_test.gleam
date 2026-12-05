@@ -3,6 +3,7 @@ import gleam/option.{None, Some}
 import gleeunit/should
 import gossamer/intl
 import gossamer/intl/locale
+import gossamer/time_extra
 
 fn at(tag: String) -> locale.Locale {
   let assert Ok(l) = locale.new(tag) |> locale.build
@@ -175,4 +176,68 @@ pub fn with_region_override_test() {
   let assert Ok(loc) =
     locale.new("en") |> locale.with_region("GB") |> locale.build
   locale.info(loc).region |> should.equal(Some("GB"))
+}
+
+pub fn with_first_day_of_week_override_test() {
+  let assert Ok(loc) =
+    locale.new("en-US")
+    |> locale.with_first_day_of_week(time_extra.Monday)
+    |> locale.build
+  locale.info(loc).first_day_of_week |> should.equal(Some(time_extra.Monday))
+  locale.to_string(loc) |> should.equal("en-US-u-fw-mon")
+}
+
+pub fn with_first_day_of_week_every_weekday_test() {
+  [
+    #(time_extra.Monday, "mon"),
+    #(time_extra.Tuesday, "tue"),
+    #(time_extra.Wednesday, "wed"),
+    #(time_extra.Thursday, "thu"),
+    #(time_extra.Friday, "fri"),
+    #(time_extra.Saturday, "sat"),
+    #(time_extra.Sunday, "sun"),
+  ]
+  |> list.each(fn(pair) {
+    let #(weekday, code) = pair
+    let assert Ok(loc) =
+      locale.new("en-US")
+      |> locale.with_first_day_of_week(weekday)
+      |> locale.build
+    locale.info(loc).first_day_of_week |> should.equal(Some(weekday))
+    locale.to_string(loc) |> should.equal("en-US-u-fw-" <> code)
+  })
+}
+
+pub fn info_first_day_of_week_absent_test() {
+  locale.info(at("en-US")).first_day_of_week |> should.equal(None)
+}
+
+pub fn info_first_day_of_week_from_tag_test() {
+  locale.info(at("en-US-u-fw-sat")).first_day_of_week
+  |> should.equal(Some(time_extra.Saturday))
+}
+
+pub fn info_first_day_of_week_unknown_value_test() {
+  // The tag syntax admits any 3-8 character value; non-weekdays read as unset.
+  locale.info(at("en-US-u-fw-bogus")).first_day_of_week |> should.equal(None)
+}
+
+pub fn with_first_day_of_week_overrides_tag_test() {
+  let assert Ok(loc) =
+    locale.new("en-US-u-fw-mon")
+    |> locale.with_first_day_of_week(time_extra.Tuesday)
+    |> locale.build
+  locale.info(loc).first_day_of_week |> should.equal(Some(time_extra.Tuesday))
+}
+
+pub fn first_day_of_week_maximize_minimize_test() {
+  let assert Ok(loc) =
+    locale.new("en")
+    |> locale.with_first_day_of_week(time_extra.Monday)
+    |> locale.build
+  let maximized = locale.maximize(loc)
+  locale.to_string(maximized) |> should.equal("en-Latn-US-u-fw-mon")
+  locale.info(maximized).first_day_of_week
+  |> should.equal(Some(time_extra.Monday))
+  locale.to_string(locale.minimize(maximized)) |> should.equal("en-u-fw-mon")
 }
