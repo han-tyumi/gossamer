@@ -1,0 +1,42 @@
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Releases are cut from main only; skipping here also avoids asking
+    # the `hex` environment's reviewers to approve a run that would fail.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: hex
+    permissions:
+      contents: write
+    env:
+      # The gate only targets JavaScript. Erlang's lock entry is tied to
+      # the Ubuntu release it was locked on, so `mise install --locked`
+      # rejects it on other runner images. Publishing needs neither.
+      MISE_DISABLE_TOOLS: erlang,github:erlang/rebar3
+      # knope's release commit must not run the lefthook pre-commit hooks.
+      LEFTHOOK: "0"
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      HEXPM_API_KEY: ${{ secrets.HEXPM_API_KEY }}
+    steps:
+      # Full history and tags: knope derives the next version from them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - run: just bootstrap
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - run: knope release
