@@ -26,8 +26,6 @@ jobs:
       MISE_DISABLE_TOOLS: erlang,github:erlang/rebar3
       # knope's release commit must not run the lefthook pre-commit hooks.
       LEFTHOOK: "0"
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      HEXPM_API_KEY: ${{ secrets.HEXPM_API_KEY }}
     steps:
       # Full history and tags: knope derives the next version from them.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,4 +37,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      # Only this step sees the credentials.
       - run: knope release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEXPM_API_KEY: ${{ secrets.HEXPM_API_KEY }}
