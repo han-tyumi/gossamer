@@ -2,7 +2,6 @@ import gleam/dynamic
 import gleam/int
 import gleam/javascript/promise
 import gleam/option.{None, Some}
-import gleam/string
 import gleam/yielder
 import gleeunit/should
 import gossamer/abort_signal
@@ -16,7 +15,6 @@ import gossamer/stream/transform_stream/default_controller as transform_controll
 import gossamer/stream/writable_stream
 import gossamer/stream/writable_stream/default_controller as writable_controller
 import gossamer/stream/writable_stream/writer
-import runtime
 
 pub fn readable_stream_new_start_throws_test() {
   readable_stream.new()
@@ -734,7 +732,6 @@ pub fn writer_close_after_release_test() {
 }
 
 pub fn from_yielder_test() {
-  use <- runtime.skip_on(runtime.Bun)
   let source = readable_stream.from_yielder(yielder.from_list([1, 2, 3]))
   let assert Ok(r) = readable_stream.get_reader(source)
 
@@ -752,7 +749,6 @@ pub fn from_yielder_test() {
 }
 
 pub fn from_async_yielder_test() {
-  use <- runtime.skip_on(runtime.Bun)
   let source =
     readable_stream.from_async_yielder(async_yielder.from_list([1, 2, 3]))
   let assert Ok(r) = readable_stream.get_reader(source)
@@ -768,33 +764,4 @@ pub fn from_async_yielder_test() {
 
   use result <- promise.map(reader.read(r))
   should.equal(result, Ok(None))
-}
-
-/// Bun doesn't implement `ReadableStream.from`. The FFI's `ensureMethod`
-/// guard intercepts the missing-method call and throws a diagnostic
-/// error naming the binding and the upstream issue URL.
-pub fn from_yielder_bun_divergence_test() {
-  use <- runtime.only_on(runtime.Bun)
-  let assert Error(message) =
-    runtime.catch_panic(fn() {
-      readable_stream.from_yielder(yielder.from_list([1, 2, 3]))
-    })
-  message |> string.contains("readable_stream.from_yielder") |> should.be_true
-  message
-  |> string.contains("github.com/oven-sh/bun/issues/3700")
-  |> should.be_true
-}
-
-pub fn from_async_yielder_bun_divergence_test() {
-  use <- runtime.only_on(runtime.Bun)
-  let assert Error(message) =
-    runtime.catch_panic(fn() {
-      readable_stream.from_async_yielder(async_yielder.from_list([1, 2, 3]))
-    })
-  message
-  |> string.contains("readable_stream.from_async_yielder")
-  |> should.be_true
-  message
-  |> string.contains("github.com/oven-sh/bun/issues/3700")
-  |> should.be_true
 }

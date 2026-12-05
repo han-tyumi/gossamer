@@ -9,20 +9,6 @@ versions than those are considered unsupported.
 
 ## Bun
 
-- **`readable_stream.from_yielder` / `from_async_yielder`** — panics via the
-  FFI's `ensureMethod` guard. `ReadableStream.from` is not implemented on Bun.
-  Tracked at [oven-sh/bun#3700](https://github.com/oven-sh/bun/issues/3700).
-- **`text_decoder.build` / `text_decoder_stream.build`** with legacy single-byte
-  encodings — return `Error(UnsupportedEncoding)` for 16 encodings Bun's ICU
-  data omits (`iso-8859-2`, `-4`, `-5`, `-10`, `-13`, `-14`, `-15`, `-16`,
-  `koi8-r`, `macintosh`, `windows-1250`, `-1251`, `-1254`, `-1256`, `-1258`,
-  `x-mac-cyrillic`). Node and Deno construct them. UTF-8 and both UTF-16 byte
-  orders work everywhere.
-- **`crypto/subtle.derive_bits`** with `length: 0` — resolves with the full
-  shared secret instead of an empty `BitArray`. Node and Deno resolve with an
-  empty result. Fixed upstream in
-  [oven-sh/bun#32819](https://github.com/oven-sh/bun/pull/32819); not yet in a
-  Bun release.
 - **`fetch_extra.response_type`** — returns `ResponseDefault` for responses
   fetched from synthetic sources (e.g. a fetched `data:` URL) where the Fetch
   spec, Node, and Deno return `ResponseBasic`.

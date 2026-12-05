@@ -10,9 +10,6 @@ import {
 import { fromBitArrayReadable } from "~/utils/bit_array.ffi.ts";
 import { setIfSome } from "~/utils/option.ffi.ts";
 import { fromQueuingStrategy } from "~/utils/queuing_strategy.ffi.ts";
-import { ensureMethod } from "~/utils/runtime_gap.ffi.ts";
-
-const BUN_STREAM_FROM_ISSUE = "https://github.com/oven-sh/bun/issues/3700";
 
 function lockedError() {
   return Result$Error($stream.StreamLifecycleError$Locked());
@@ -69,24 +66,12 @@ export const from_pull: typeof $readableStream.from_pull = (pull) => {
 };
 
 export const from_yielder: typeof $readableStream.from_yielder = (yielder) => {
-  ensureMethod(
-    ReadableStream,
-    "from",
-    "readable_stream.from_yielder",
-    BUN_STREAM_FROM_ISSUE,
-  );
   return ReadableStream.from(yielderAsJsIterator(yielder));
 };
 
 export const from_async_yielder: typeof $readableStream.from_async_yielder = (
   yielder,
 ) => {
-  ensureMethod(
-    ReadableStream,
-    "from",
-    "readable_stream.from_async_yielder",
-    BUN_STREAM_FROM_ISSUE,
-  );
   return ReadableStream.from(asyncYielderAsJsAsyncIterator(yielder));
 };
 
