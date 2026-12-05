@@ -26,6 +26,8 @@ versions than those are considered unsupported.
 - **`web_socket.info`** for sockets built from `http:`/`https:` URLs — the `url`
   field keeps the original scheme where Node and Deno report the normalized
   `ws:`/`wss:` URL.
+- **`abort_signal.timeout(duration)`** — same unref'd timer as on Node; see the
+  Node.js entry below.
 
 ## Deno
 
@@ -39,6 +41,10 @@ versions than those are considered unsupported.
   `RangeError: The value of "delay" is out of range` for durations longer than
   `4_294_967_295` ms (~49.7 days, the u32 max). Deno and Bun accept values up to
   `Int`'s safe range.
+- **`abort_signal.timeout(duration)`** — the timer is unref'd, so a process
+  waiting only on the signal (including via `abort_signal.any` and
+  `abort_signal.on_abort`) exits with code 0 before it aborts. Deno keeps the
+  process alive. Hold a ref'd timer or other pending work while waiting.
 
 ## All three runtimes
 
