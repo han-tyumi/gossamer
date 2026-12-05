@@ -258,6 +258,42 @@ url = "https://github.com/erlang/rebar3/releases/download/3.28.0/rebar3"
 url_api = "https://api.github.com/repos/erlang/rebar3/releases/assets/664140441"
 provenance = "github-attestations"
 
+[[tools."github:knope-dev/knope"]]
+version = "0.24.0"
+backend = "github:knope-dev/knope"
+
+[tools."github:knope-dev/knope".options]
+version_prefix = "knope/v"
+
+[tools."github:knope-dev/knope"."platforms.linux-x64"]
+checksum = "sha256:256a1e8bfafb63f49e8b649243767aae0f43c1a8f109a69a251993dcbd6a0c38"
+url = "https://github.com/knope-dev/knope/releases/download/knope/v0.24.0/knope-x86_64-unknown-linux-musl.tgz"
+url_api = "https://api.github.com/repos/knope-dev/knope/releases/assets/742082785"
+
+[tools."github:knope-dev/knope"."platforms.linux-x64-baseline"]
+checksum = "sha256:256a1e8bfafb63f49e8b649243767aae0f43c1a8f109a69a251993dcbd6a0c38"
+checksum_source = "mise-versions"
+url = "https://github.com/knope-dev/knope/releases/download/knope/v0.24.0/knope-x86_64-unknown-linux-musl.tgz"
+url_api = "https://api.github.com/repos/knope-dev/knope/releases/assets/742082785"
+
+[tools."github:knope-dev/knope"."platforms.linux-x64-musl"]
+checksum = "sha256:256a1e8bfafb63f49e8b649243767aae0f43c1a8f109a69a251993dcbd6a0c38"
+checksum_source = "mise-versions"
+url = "https://github.com/knope-dev/knope/releases/download/knope/v0.24.0/knope-x86_64-unknown-linux-musl.tgz"
+url_api = "https://api.github.com/repos/knope-dev/knope/releases/assets/742082785"
+
+[tools."github:knope-dev/knope"."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:256a1e8bfafb63f49e8b649243767aae0f43c1a8f109a69a251993dcbd6a0c38"
+checksum_source = "mise-versions"
+url = "https://github.com/knope-dev/knope/releases/download/knope/v0.24.0/knope-x86_64-unknown-linux-musl.tgz"
+url_api = "https://api.github.com/repos/knope-dev/knope/releases/assets/742082785"
+
+[tools."github:knope-dev/knope"."platforms.macos-arm64"]
+checksum = "sha256:f4ec9c215b4e6647df0eb664633a8b5b7118d394619e435c24d9a2e993279536"
+checksum_source = "mise-versions"
+url = "https://github.com/knope-dev/knope/releases/download/knope/v0.24.0/knope-aarch64-apple-darwin.tgz"
+url_api = "https://api.github.com/repos/knope-dev/knope/releases/assets/742082787"
+
 [[tools.node]]
 version = "26.14.0"
 backend = "core:node"
