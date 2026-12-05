@@ -194,6 +194,12 @@ When applying this policy to a new gap:
   value fails loudly via the diagnostic throw rather than masking the
   divergence.
 
+## Maintenance
+
+Periodic dependency, tool, and upstream-workaround refreshes follow
+[`docs/contributing/maintenance.md`](./docs/contributing/maintenance.md); start
+with `just outdated`.
+
 ## Verifying runtime floors
 
 `runtime.toml` records the minimum Node.js/Deno/Bun versions where `gleam test`
