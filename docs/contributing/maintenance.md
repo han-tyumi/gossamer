@@ -62,4 +62,7 @@ A script can't do these:
   and the Node.js, Deno, and Bun release notes for the range you moved across.
   Look for new compiler warnings, deprecations, and features worth adopting.
 - Review [`docs/coverage.md`](../coverage.md) against Web APIs that have become
-  available on all three runtimes, and bind or un-exclude them.
+  available on all three runtimes, and bind or un-exclude them. Presence on the
+  runtimes is not enough: check browser support in
+  [MDN's compatibility data](https://github.com/mdn/browser-compat-data) too,
+  and leave anything still experimental in Chromium, Firefox, or Safari unbound.
