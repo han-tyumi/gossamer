@@ -57,7 +57,8 @@ A pass requires gleeunit's summary line, not just exit code 0.
 
 A script can't do these:
 
-- Read the [Gleam changelog](https://github.com/gleam-lang/gleam/blob/main/CHANGELOG.md)
+- Read the
+  [Gleam changelog](https://github.com/gleam-lang/gleam/blob/main/CHANGELOG.md)
   and the Node.js, Deno, and Bun release notes for the range you moved across.
   Look for new compiler warnings, deprecations, and features worth adopting.
 - Review [`docs/coverage.md`](../coverage.md) against Web APIs that have become

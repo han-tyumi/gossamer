@@ -22,7 +22,8 @@ test runtime="deno nodejs bun":
     set -eo pipefail
     # A run that dies quietly can exit 0 without a summary; require it.
     for r in {{ runtime }}; do
-      gleam test --runtime "$r" | tee /dev/stderr | grep -E '[0-9]+ passed, no failures' >/dev/null \
+      gleam test --runtime "$r" 2>&1 \
+        | awk '/[0-9]+ passed, no failures/ { ok = 1 } { print; fflush() } END { exit !ok }' \
         || { echo "$r: no 'N passed, no failures' summary" >&2; exit 1; }
     done
 
