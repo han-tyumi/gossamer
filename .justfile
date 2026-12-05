@@ -43,7 +43,7 @@ check:
 
 [group('build')]
 format:
-    deno fmt -q .claude .github .vscode docs examples src test *.md *.ts deno.json
+    deno fmt -q .claude .github .vscode docs examples scripts src test *.md *.ts deno.json
     gleam format
     just --fmt
 
@@ -54,6 +54,12 @@ format:
 [group('release')]
 docs:
     gleam docs build --target javascript
+
+# Read-only drift report (tools, deps, actions, upstream issues, compiler).
+# Pass --check to exit 1 when anything is outdated.
+[group('release')]
+outdated *args:
+    deno run -A scripts/outdated.ts {{ args }}
 
 [group('release')]
 gate: clean build check test examples docs
