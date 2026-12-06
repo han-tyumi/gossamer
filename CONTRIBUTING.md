@@ -46,6 +46,10 @@ the changelog entry and decides the bump (`fix:` patch, `feat:` minor, `!` or a
 `BREAKING CHANGE:` footer major; `build:`, `ci:`, `docs:`, `test:` and `chore:`
 none). Commits inside the branch don't reach the changelog.
 
+Use `fix:` and `feat:` only for changes a package user would notice. A fix to
+the build, tests, scripts or CI is `build:`, `test:`, `chore:` or `ci:`, even
+when it fixes a bug, so that it stays out of the changelog.
+
 Releases are cut by a maintainer, either through
 [GitHub Actions](#releasing-from-github-actions) or locally from a clean `main`:
 
