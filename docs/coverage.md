@@ -172,7 +172,8 @@ raw bytes with `gleam_crypto.strong_random_bytes` and pass them to
 `subtle.import_key` instead); the nullable `derive_bits` length (pass the
 explicit bit count, e.g. `256` for an ECDH P-256 secret); and
 `SubtleCrypto.supports` with the incubating modern-algorithms suite (SHA-3,
-ML-KEM / ML-DSA, Argon2) — not yet in the W3C spec, and Bun ships none of it.
+ML-KEM / ML-DSA, Argon2) — not yet in the W3C spec and still experimental in
+browsers.
 
 ### Data Types
 
@@ -181,8 +182,8 @@ ML-KEM / ML-DSA, Argon2) — not yet in the W3C spec, and Bun ships none of it.
 | Blob | [`gossamer/blob`](./gossamer/blob.html) |
 | File | [`gossamer/file`](./gossamer/file.html) |
 
-Not bound: `textStream` (added to `Blob` and the fetch body mixin mid-2026) — no
-runtime ships it yet.
+Not bound: `textStream` (added to `Blob` and the fetch body mixin mid-2026) —
+absent on the Node and Deno floors, and on Bun for `Blob`.
 
 ### Cancellation
 
@@ -327,7 +328,7 @@ Use the upstream bindings directly — gossamer doesn't wrap them.
 | PromiseRejectionEvent                                              | Not exposed as a global on Node or Bun                                                                        |
 | structuredClone                                                    | Gleam values are immutable; the "break shared references" primitive doesn't translate                         |
 | WebAssembly                                                        | Warrants its own package                                                                                      |
-| Temporal                                                           | Time is delegated to [`gleam/time`](https://hexdocs.pm/gleam_time/); absent on Bun                            |
+| Temporal                                                           | Time is delegated to [`gleam/time`](https://hexdocs.pm/gleam_time/); absent on Node 24                        |
 | Web Locks (`navigator.locks`)                                      | Absent on Bun; revisit when cross-runtime                                                                     |
 | Proxy, Reflect                                                     | Metaprogramming, not expressible in Gleam's type system                                                       |
 | SharedArrayBuffer, Atomics                                         | Cross-thread shared memory; revisit when a concrete cross-runtime use case arrives                            |

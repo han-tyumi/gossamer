@@ -346,8 +346,7 @@ pub fn export_key_jwk(
 /// match `base_key`, `Error(AlgorithmNotSupported)` if the runtime
 /// doesn't support the algorithm, or `Error(OperationFailed)` if
 /// `length` isn't a multiple of 8 or exceeds what the algorithm can
-/// derive. On Bun, `length: 0` resolves with the full shared secret
-/// instead of an empty `BitArray`.
+/// derive.
 ///
 @external(javascript, "./subtle.ffi.mjs", "derive_bits")
 pub fn derive_bits(

@@ -14,13 +14,18 @@ clean:
 build:
     deno task build
     gleam build
-    cp -r patch/* build/
+    for dir in build/dev/javascript/*/; do echo 'export * from "../prelude.d.mts";' > "${dir}gleam.d.mts"; done
 
 [group('test')]
 test runtime="deno nodejs bun":
     #!/usr/bin/env bash
-    set -e
-    for r in {{ runtime }}; do gleam test --runtime "$r"; done
+    set -eo pipefail
+    # A run that dies quietly can exit 0 without a summary; require it.
+    for r in {{ runtime }}; do
+      gleam test --runtime "$r" 2>&1 \
+        | awk '/[0-9]+ passed, no failures/ { ok = 1 } { print; fflush() } END { exit !ok }' \
+        || { echo "$r: tests failed, or the run ended without an 'N passed, no failures' summary" >&2; exit 1; }
+    done
 
 [group('test')]
 examples:
@@ -35,21 +40,23 @@ examples:
 
 [group('build')]
 check:
-    deno check --all 'src/**/*.ts' 'test/**/*.ts'
+    deno check --all 'src/**/*.ts' 'test/**/*.ts' 'scripts/**/*.ts'
 
 [group('build')]
 format:
-    deno fmt -q .claude .github .vscode docs examples patch src test *.md *.ts deno.json
+    deno fmt -q .claude .github .vscode docs examples scripts src test *.md *.ts deno.json
     gleam format
     just --fmt
 
-# --target sidesteps a compiler defect: the docs command resets the
-# prod build cache for Erlang unless a target is given, so on this
-# JavaScript-target package a second warm-cache run renders no module
-# pages. Tracked at https://github.com/gleam-lang/gleam/issues/5941.
 [group('release')]
 docs:
-    gleam docs build --target javascript
+    gleam docs build
+
+# Read-only drift report (tools, deps, actions, upstream issues, compiler).
+# Pass --check to exit 1 when anything is outdated or could not be checked.
+[group('release')]
+outdated *args:
+    deno run -A scripts/outdated.ts {{ args }}
 
 [group('release')]
 gate: clean build check test examples docs

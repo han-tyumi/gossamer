@@ -56,5 +56,7 @@ just clean              # clean build artifacts
 - [`docs/contributing/`](./docs/contributing/) — the rest of the convention
   catalog (builder patterns, typed variants, module organization, throw
   detection, doc comments, labels).
+- [`docs/contributing/maintenance.md`](./docs/contributing/maintenance.md) —
+  periodic refresh of tools, deps, and upstream workarounds (`just outdated`).
 - [`docs/runtime-gaps.md`](./docs/runtime-gaps.md) — catalog of known
   cross-runtime divergences.

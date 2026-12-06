@@ -198,8 +198,7 @@ pub fn do_from_pull(
 
 /// Creates a `ReadableStream` from a `Yielder`. Values are pulled from
 /// the yielder as the stream is read. Equivalent to JavaScript's
-/// `ReadableStream.from` with a synchronous iterable. Panics on Bun —
-/// see https://github.com/oven-sh/bun/issues/3700.
+/// `ReadableStream.from` with a synchronous iterable.
 ///
 @external(javascript, "./readable_stream.ffi.mjs", "from_yielder")
 pub fn from_yielder(yielder: Yielder(a)) -> ReadableStream(a)
@@ -207,8 +206,7 @@ pub fn from_yielder(yielder: Yielder(a)) -> ReadableStream(a)
 /// Creates a `ReadableStream` from an
 /// [`AsyncYielder`](../async_yielder.html#AsyncYielder).
 /// Equivalent to JavaScript's `ReadableStream.from` with an async
-/// iterable. Panics on Bun — see
-/// https://github.com/oven-sh/bun/issues/3700.
+/// iterable.
 ///
 @external(javascript, "./readable_stream.ffi.mjs", "from_async_yielder")
 pub fn from_async_yielder(yielder: AsyncYielder(a)) -> ReadableStream(a)

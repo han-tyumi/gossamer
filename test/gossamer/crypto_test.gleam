@@ -8,7 +8,6 @@ import gleeunit/should
 import gossamer/crypto
 import gossamer/crypto/key
 import gossamer/crypto/subtle
-import runtime
 
 pub fn random_uuid_test() {
   let uuid = crypto.random_uuid()
@@ -590,18 +589,8 @@ fn derive_zero_length_ec_dh_bits() -> promise.Promise(Int) {
 }
 
 pub fn derive_bits_zero_length_test() {
-  use <- runtime.skip_on(runtime.Bun)
   use size <- promise.await(derive_zero_length_ec_dh_bits())
   size |> should.equal(0)
-  promise.resolve(Nil)
-}
-
-/// Bun resolves a zero-length `derive_bits` with the full shared secret
-/// where the Web Crypto spec (and Node and Deno) produce an empty result.
-pub fn derive_bits_zero_length_bun_divergence_test() {
-  use <- runtime.only_on(runtime.Bun)
-  use size <- promise.await(derive_zero_length_ec_dh_bits())
-  size |> should.equal(32)
   promise.resolve(Nil)
 }
 

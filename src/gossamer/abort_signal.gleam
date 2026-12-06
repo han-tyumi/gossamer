@@ -64,8 +64,11 @@ pub fn any(signals: List(AbortSignal)) -> AbortSignal
 /// `duration` with the `Timeout` reason. Negative durations are
 /// treated as zero. Panics on Node for durations above
 /// `4_294_967_295` ms (the unsigned 32-bit millisecond bound); Deno
-/// and Bun accept values up to `9_007_199_254_740_991`. Equivalent to
-/// JavaScript's static `AbortSignal.timeout`.
+/// and Bun accept values up to `9_007_199_254_740_991`. Whether the
+/// pending timer keeps the process alive is up to the runtime: on Node
+/// and Bun a program waiting only on this signal (or on one derived
+/// from it via `any`) exits before it fires, while Deno stays alive.
+/// Equivalent to JavaScript's static `AbortSignal.timeout`.
 ///
 @external(javascript, "./abort_signal.ffi.mjs", "timeout")
 pub fn timeout(duration: Duration) -> AbortSignal
