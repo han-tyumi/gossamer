@@ -1,6 +1,20 @@
 [package]
-versioned_files = ["gleam.toml"]
+# The regex entry keeps the example's lock in step with the new version:
+# it matches only the `gossamer` package line (the quote after the name
+# rules out other packages with that prefix).
+versioned_files = [
+    "gleam.toml",
+    { path = "examples/basic/manifest.toml", regex = 'name = "gossamer", version = "(?<version>\d+\.\d+\.\d+)"' },
+]
 changelog = "CHANGELOG.md"
+
+# Knope Bot keeps a release PR open from `knope/release`; merging it tags
+# and creates the GitHub release, which triggers the `release` workflow to
+# publish. The squash commit is the PR title, so it must be a conventional
+# commit matching the local workflow's release commit below.
+[bot.releases]
+enabled = true
+pull_request.title = "chore: prepare release $version"
 
 [[workflows]]
 name = "release"
@@ -29,22 +43,15 @@ command = './scripts/render-runtime-floors.sh && { git diff --exit-code README.m
 shell = true
 
 # Generates the changelog section from conventional commits and bumps
-# gleam.toml. For a release whose entry is hand-curated instead, commit
-# the CHANGELOG.md section and version by hand and remove this step for
-# that run.
+# gleam.toml and the example lock. For a release whose entry is
+# hand-curated instead, commit the CHANGELOG.md section and version by
+# hand and remove this step for that run.
 [[workflows.steps]]
 type = "PrepareRelease"
 
-# Refresh each example's lock so the new gleam.toml version doesn't leave
-# them stale. Folded into the prepare-release commit below.
 [[workflows.steps]]
 type = "Command"
-command = 'for dir in examples/*/; do (cd "$dir" && gleam deps update gossamer) || exit 1; done'
-shell = true
-
-[[workflows.steps]]
-type = "Command"
-command = 'git add gleam.toml CHANGELOG.md examples/*/manifest.toml && git commit -m "chore: prepare release $version"'
+command = 'git add gleam.toml CHANGELOG.md examples/basic/manifest.toml && git commit -m "chore: prepare release $version"'
 shell = true
 
 [[workflows.steps]]
