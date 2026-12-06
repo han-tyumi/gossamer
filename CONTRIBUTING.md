@@ -129,8 +129,10 @@ throws a more diagnostic error naming the binding, the runtime, and the upstream
 issue. The Gleam type signature stays unchanged; consumers know the call may
 panic from the doc note.
 
-Example: `ReadableStream.from` is missing on Bun. The FFI guards with the shared
-`ensureMethod` helper:
+Illustrative example (historical): Bun before 1.4 lacked `ReadableStream.from`;
+the guard looked like this, using the shared `ensureMethod` helper. The real
+guard was removed once Bun shipped the method, and the issue URL below is a
+placeholder:
 
 ```typescript
 export const from_yielder: typeof $readableStream.from_yielder = (
@@ -140,7 +142,7 @@ export const from_yielder: typeof $readableStream.from_yielder = (
     ReadableStream,
     "from",
     "readable_stream.from_yielder",
-    "https://github.com/oven-sh/bun/issues/3700",
+    "https://github.com/<owner>/<repo>/issues/<n>",
   );
   return ReadableStream.from(yielder);
 };
@@ -155,8 +157,8 @@ state the per-runtime observed value (Pattern 1) or panic condition (Pattern 2):
 /// The cache mode. Always `request_cache.Default` on Deno.
 pub fn cache(of request: Request) -> RequestCache
 
-/// Creates a `ReadableStream` from a `Yielder`. Panics on Bun — see
-/// https://github.com/oven-sh/bun/issues/3700.
+/// Creates a `ReadableStream` from a `Yielder`. Panics on Bun before 1.4 — see
+/// https://github.com/<owner>/<repo>/issues/<n>.
 pub fn from_yielder(yielder: Yielder(a)) -> ReadableStream(a)
 ```
 

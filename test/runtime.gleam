@@ -78,7 +78,7 @@ pub fn only_when(condition: Bool, body: fn() -> a) -> Nil {
 
 /// Runs `thunk` and catches any thrown error, returning its message as
 /// `Error(message)`. Use to assert diagnostic-throw behavior at FFI
-/// boundaries (e.g., `ensureMethod` runtime gaps).
+/// boundaries (e.g., diagnostic throws from runtime gaps).
 ///
 @external(javascript, "./runtime.ffi.mjs", "catch_panic")
 pub fn catch_panic(thunk: fn() -> a) -> Result(a, String)
