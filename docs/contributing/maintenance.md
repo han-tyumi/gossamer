@@ -19,6 +19,11 @@ Actions pin whose version can't be parsed), so an incomplete report never
 passes. Sections that can't reach the network degrade to a "Could not check"
 note; issue lookups try `gh` first and fall back to the anonymous GitHub API.
 
+The same report runs monthly in GitHub Actions (the `outdated` workflow). A
+failed run means there is drift, or that a section could not be checked; open
+the run's summary to read the report. To get a fresh report at any time, start
+the workflow by hand from the Actions tab (Run workflow).
+
 ## 2. Bump
 
 ```sh
