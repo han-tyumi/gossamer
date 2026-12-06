@@ -23,7 +23,7 @@ jobs:
       # The gate only targets JavaScript. Erlang's lock entry is tied to
       # the Ubuntu release it was locked on, so `mise install --locked`
       # rejects it on other runner images. Publishing needs neither.
-      MISE_DISABLE_TOOLS: erlang,github:erlang/rebar3
+      MISE_DISABLE_TOOLS: erlang,rebar
       # knope's release commit must not run the lefthook pre-commit hooks.
       LEFTHOOK: "0"
     steps:

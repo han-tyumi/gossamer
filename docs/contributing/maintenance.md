@@ -13,8 +13,11 @@ Prints a Markdown report to stdout and changes nothing: tool pins, locked Gleam
 packages (with a `diff.hex.pm` link and a flag when the latest falls outside the
 `gleam.toml` constraint), Deno packages, GitHub Actions pins, upstream issues
 referenced from the repo, and the Gleam compiler pin. `just outdated --check`
-exits 1 if anything is outdated or a tracked issue is closed. Sections that
-can't reach the network (or `gh`) degrade to a note.
+exits 1 if anything is outdated, a tracked issue is closed, or any section could
+not be fully checked (a failed lookup, an unknown issue state, or a GitHub
+Actions pin whose version can't be parsed), so an incomplete report never
+passes. Sections that can't reach the network degrade to a "Could not check"
+note; issue lookups try `gh` first and fall back to the anonymous GitHub API.
 
 ## 2. Bump
 
@@ -62,4 +65,7 @@ A script can't do these:
   and the Node.js, Deno, and Bun release notes for the range you moved across.
   Look for new compiler warnings, deprecations, and features worth adopting.
 - Review [`docs/coverage.md`](../coverage.md) against Web APIs that have become
-  available on all three runtimes, and bind or un-exclude them.
+  available on all three runtimes, and bind or un-exclude them. Presence on the
+  runtimes is not enough: check browser support in
+  [MDN's compatibility data](https://github.com/mdn/browser-compat-data) too,
+  and leave anything still experimental in Chromium, Firefox, or Safari unbound.

@@ -24,7 +24,7 @@ test runtime="deno nodejs bun":
     for r in {{ runtime }}; do
       gleam test --runtime "$r" 2>&1 \
         | awk '/[0-9]+ passed, no failures/ { ok = 1 } { print; fflush() } END { exit !ok }' \
-        || { echo "$r: no 'N passed, no failures' summary" >&2; exit 1; }
+        || { echo "$r: tests failed, or the run ended without an 'N passed, no failures' summary" >&2; exit 1; }
     done
 
 [group('test')]
@@ -40,7 +40,7 @@ examples:
 
 [group('build')]
 check:
-    deno check --all 'src/**/*.ts' 'test/**/*.ts'
+    deno check --all 'src/**/*.ts' 'test/**/*.ts' 'scripts/**/*.ts'
 
 [group('build')]
 format:
@@ -53,7 +53,7 @@ docs:
     gleam docs build
 
 # Read-only drift report (tools, deps, actions, upstream issues, compiler).
-# Pass --check to exit 1 when anything is outdated.
+# Pass --check to exit 1 when anything is outdated or could not be checked.
 [group('release')]
 outdated *args:
     deno run -A scripts/outdated.ts {{ args }}

@@ -3,7 +3,9 @@
 // moved upstream. Changes nothing in the repo. Run via `just outdated`.
 //
 // Usage: scripts/outdated.ts [--check]
-//   --check  exit 1 if anything is outdated or a tracked issue is closed.
+//   --check  exit 1 if anything is outdated, a tracked issue is closed, or
+//            any section could not be fully checked (a failed lookup or an
+//            unknown issue state): an incomplete report must not pass.
 
 import { dirname, fromFileUrl, join } from "@std/path";
 
@@ -14,6 +16,9 @@ const GLEAM_CHANGELOG =
 
 /** Number of actionable findings; drives `--check`. */
 let actionable = 0;
+
+/** Number of "Could not check" notes; also fails `--check`. */
+let unchecked = 0;
 
 // --- helpers ---------------------------------------------------------------
 
@@ -107,6 +112,7 @@ function table(header: string[], rows: string[][]): string {
 }
 
 function note(message: string): string {
+  unchecked++;
   return `_Could not check: ${message}_`;
 }
 
@@ -255,7 +261,17 @@ async function denoPackages(): Promise<string> {
 
 // --- 4. github actions -----------------------------------------------------
 
+/** Full `vX.Y.Z` from the trailing comment, else from the ref itself. */
+function actionVersion(
+  ref: string,
+  comment?: string,
+): string | undefined {
+  const m = (comment ?? ref).match(/^v?\d+\.\d+\.\d+/);
+  return m?.[0];
+}
+
 async function githubActions(): Promise<string> {
+  const unparsed = new Map<string, Set<string>>();
   const used = new Map<
     string,
     { repo: string; version: string; files: Set<string> }
@@ -265,9 +281,16 @@ async function githubActions(): Promise<string> {
     if (!/\.ya?ml$/.test(e.name)) continue;
     const text = await Deno.readTextFile(join(dir, e.name));
     const re =
-      /uses:\s*([\w.-]+\/[\w.-]+)(?:\/\S*)?@(\S+?)(?:\s+#\s*(v?\d+\.\d+\.\d+\S*))?\s*$/gm;
+      /uses:\s*([\w.-]+\/[\w.-]+)(?:\/\S*)?@(\S+)(?:[ \t]+#[ \t]*(\S+))?[ \t]*$/gm;
     for (const m of text.matchAll(re)) {
-      const version = m[3] ?? m[2];
+      const version = actionVersion(m[2], m[3]);
+      if (!version) {
+        const id = `${m[1]}@${m[2]}${m[3] ? ` # ${m[3]}` : ""}`;
+        const files = unparsed.get(id) ?? new Set<string>();
+        files.add(e.name);
+        unparsed.set(id, files);
+        continue;
+      }
       const key = `${m[1]}@${version}`;
       const entry = used.get(key) ??
         { repo: m[1], version, files: new Set<string>() };
@@ -310,10 +333,24 @@ async function githubActions(): Promise<string> {
   }
   actionable += rows.length;
   const parts = [
-    rows.length === 0
+    rows.length === 0 && unparsed.size === 0
       ? "Up to date."
+      : rows.length === 0
+      ? "No outdated pins among those with a parseable version."
       : table(["Action", "Pinned", "Latest", "In"], rows),
   ];
+  if (unparsed.size > 0) {
+    parts.push(
+      table(
+        ["Action pin", "In"],
+        [...unparsed].map(([id, f]) => [`\`${id}\``, [...f].sort().join(", ")]),
+      ),
+      note(
+        `version could not be parsed for ${unparsed.size} pin(s); use a ` +
+          "full `# vX.Y.Z` comment or a `vX.Y.Z` ref",
+      ),
+    );
+  }
   if (failed.length > 0) {
     parts.push(note(`tag lookup failed for ${failed.join(", ")}`));
   }
@@ -344,11 +381,11 @@ async function trackedFiles(): Promise<string[]> {
 async function issueState(ref: Ref, haveGh: boolean): Promise<string> {
   const path = `repos/${ref.owner}/${ref.repo}/issues/${ref.num}`;
   let data: { state?: string; pull_request?: { merged_at?: string | null } };
-  if (haveGh) {
-    const gh = await run("gh", ["api", path]);
-    if (!gh.ok) return "unknown";
+  const gh = haveGh ? await run("gh", ["api", path]) : undefined;
+  if (gh?.ok) {
     data = JSON.parse(gh.stdout);
   } else {
+    // `gh` missing or its lookup failed (e.g. unauthenticated): go anonymous.
     data = await fetchJson(`https://api.github.com/${path}`) as typeof data;
   }
   if (data.pull_request?.merged_at) return "merged";
@@ -415,7 +452,7 @@ async function upstreamIssues(): Promise<string> {
 async function compiler(): Promise<string> {
   const mise = await readText("mise.toml");
   const toml = await readText("gleam.toml");
-  const pin = mise.match(/gleam-lang\/gleam"\s*=\s*"([^"]+)"/)?.[1];
+  const pin = mise.match(/^gleam\s*=\s*"([^"]+)"/m)?.[1];
   const req = toml.match(/^gleam\s*=\s*"([^"]+)"/m)?.[1];
   if (!pin || !req) return note("could not read the Gleam pin or constraint");
   const lines = [`Pinned \`${pin}\`; gleam.toml requires \`${req}\`.`];
@@ -428,7 +465,7 @@ async function compiler(): Promise<string> {
   const latest = (JSON.parse(r.stdout || "{}") as Record<
     string,
     { bump?: string; latest?: string }
-  >)["aqua:gleam-lang/gleam"];
+  >)["gleam"];
   if (latest) {
     lines.push(
       `Latest is \`${
@@ -465,4 +502,4 @@ await section("Upstream issues", upstreamIssues);
 await section("Compiler", compiler);
 console.log(`## Next steps\n\n${NEXT_STEPS}`);
 
-if (CHECK && actionable > 0) Deno.exit(1);
+if (CHECK && (actionable > 0 || unchecked > 0)) Deno.exit(1);

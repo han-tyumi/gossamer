@@ -21,8 +21,13 @@
 set -uo pipefail
 
 # Per-version run limit, where a timeout command exists (GNU or Homebrew).
+# Without one (stock macOS) there is no limit, so a hanging run blocks forever.
 TIMEOUT=$(command -v timeout || command -v gtimeout || true)
-[ -n "$TIMEOUT" ] && TIMEOUT="$TIMEOUT 120"
+if [ -n "$TIMEOUT" ]; then
+    TIMEOUT="$TIMEOUT 120"
+else
+    echo "warning: neither timeout nor gtimeout found; probes have no time limit and a hang will block (brew install coreutils)" >&2
+fi
 
 FLOORS_FILE="$(cd "$(dirname "$0")/.." && pwd)/runtime.toml"
 
@@ -61,7 +66,8 @@ test_version() {
         return
     fi
     # PASS needs exit 0 AND gleeunit's summary: runs that die quietly exit 0.
-    # A hang (event loop kept alive past a stuck test) counts as FAIL.
+    # With a timeout command, a hang (event loop kept alive past a stuck test)
+    # is killed and counts as FAIL; without one, a hang blocks indefinitely.
     if $TIMEOUT mise exec "${tool}@${version}" -- gleam test --runtime "$runtime" 2>&1 |
         grep -E '[0-9]+ passed, no failures' >/dev/null; then
         echo "PASS"
