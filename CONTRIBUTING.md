@@ -267,10 +267,25 @@ Periodic dependency, tool, and upstream-workaround refreshes follow
 [`docs/contributing/maintenance.md`](./docs/contributing/maintenance.md); start
 with `just outdated`.
 
-## Verifying runtime floors
+## Runtime targets and floors
 
-`runtime.toml` records the minimum Node.js/Deno/Bun versions where `gleam test`
-passes. After source or dep changes, run
+Two things bound the runtime versions gossamer supports.
+
+The **target** is the newest version a binding may require: the latest release
+of the current Active LTS line of Node.js, and the latest stable release of Deno
+and of Bun, which have no comparable release lines. An API that only exists in a
+newer Node.js line, or that is missing from any of the three targets, is not
+bound yet; see [Handling runtime divergence](#handling-runtime-divergence) for
+the exceptions.
+
+The **floor** is the oldest version on which the test suite passes. It is
+measured, not chosen: binding an API raises the floor to the first version that
+has it, and nothing else does. A floor is not raised just because a newer line
+has become LTS.
+
+### Verifying runtime floors
+
+`runtime.toml` records the floors. After source or dep changes, run
 
 ```sh
 just floors
