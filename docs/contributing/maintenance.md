@@ -13,8 +13,11 @@ Prints a Markdown report to stdout and changes nothing: tool pins, locked Gleam
 packages (with a `diff.hex.pm` link and a flag when the latest falls outside the
 `gleam.toml` constraint), Deno packages, GitHub Actions pins, upstream issues
 referenced from the repo, and the Gleam compiler pin. `just outdated --check`
-exits 1 if anything is outdated or a tracked issue is closed. Sections that
-can't reach the network (or `gh`) degrade to a note.
+exits 1 if anything is outdated, a tracked issue is closed, or any section could
+not be fully checked (a failed lookup, an unknown issue state, or a GitHub
+Actions pin whose version can't be parsed), so an incomplete report never
+passes. Sections that can't reach the network degrade to a "Could not check"
+note; issue lookups try `gh` first and fall back to the anonymous GitHub API.
 
 ## 2. Bump
 

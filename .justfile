@@ -53,7 +53,7 @@ docs:
     gleam docs build
 
 # Read-only drift report (tools, deps, actions, upstream issues, compiler).
-# Pass --check to exit 1 when anything is outdated.
+# Pass --check to exit 1 when anything is outdated or could not be checked.
 [group('release')]
 outdated *args:
     deno run -A scripts/outdated.ts {{ args }}
