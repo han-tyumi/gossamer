@@ -24,6 +24,13 @@ failed run means there is drift, or that a section could not be checked; open
 the run's summary to read the report. To get a fresh report at any time, start
 the workflow by hand from the Actions tab (Run workflow).
 
+[Renovate](https://docs.renovatebot.com/) (`renovate.json`) opens the routine
+bumps itself: one grouped pull request a month for non-major updates to tools,
+Gleam packages, Deno imports and Action pins, and a separate pull request for
+each major. Its titles are `chore(deps):`, so they never cut a release. The
+report still matters for what Renovate does not judge: upstream issues, compiler
+release notes and runtime floors.
+
 ## 2. Bump
 
 ```sh
