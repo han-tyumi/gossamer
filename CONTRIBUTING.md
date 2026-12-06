@@ -291,4 +291,11 @@ as a change file:
 | Dropping support for a whole runtime | major |
 
 Raising a floor is a minor even when nothing stops working on the old versions:
-they are no longer tested, and the bump tells their users so.
+they are no longer tested, and the bump tells their users so. It stays a minor
+when a workaround for the old versions is removed, since those versions are now
+below the floor.
+
+These are minimums for the floor change alone. If the same release also changes
+gossamer's API or behaviour on supported versions, for example because a runtime
+changed an API that gossamer mirrors, that change is breaking in its own right
+and makes the release a major through the usual `!` or `BREAKING CHANGE:` route.
