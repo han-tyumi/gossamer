@@ -55,7 +55,7 @@ just release
 The recipe sources a fresh GitHub token from `gh auth token`, validates
 credentials before the gate runs, and hands off to knope, which gates (branch,
 clean tree, `just gate`, README badge sync), prepares the release commit
-(changelog + version + example locks), tags, creates the GitHub release, and
+(changelog + version + example lock), tags, creates the GitHub release, and
 publishes — see `knope.toml` for the workflow.
 
 Hex authentication uses the `gleam hex authenticate` login by default. To
@@ -66,30 +66,46 @@ return to the OAuth login.
 
 For a release whose changelog entry is hand-curated (like 10.0.0), commit the
 `CHANGELOG.md` section and `gleam.toml` version by hand and drop the
-`PrepareRelease` step for that run.
+`PrepareRelease` step for that run. This applies to the local `just release`
+path; the bot builds its release PR from commits and change files.
 
 ### Releasing from GitHub Actions
 
-Without the Mac, the `release` workflow runs the same `knope release` workflow
-on a GitHub runner: Actions tab → **release** → **Run workflow** on `main`, then
-approve the run when it waits on the `hex` environment. The workflow refuses any
-other ref and commits as `github-actions[bot]`; it skips lefthook's hooks, and
-publishes with the `HEXPM_API_KEY` secret rather than the Keychain or OAuth
-login.
+Without the Mac, releases are driven by
+[Knope Bot](https://knope.tech/reference/knope-bot-github-app/features/), a
+GitHub App configured by the `[bot]` section of `knope.toml`.
+
+- **PR check.** The bot checks that each pull request is documented by a
+  Conventional Commit (the PR title, given squash merging) or a change file.
+- **Release PR.** The bot keeps a standing pull request open from
+  `knope/release`, titled `chore: prepare release <version>`. Its body previews
+  the changelog, and you can edit it. It bumps `gleam.toml`,
+  `examples/basic/manifest.toml` and `CHANGELOG.md`. For entries that need
+  prose, add a [change file](https://knope.tech/reference/concepts/change-file/)
+  to a pull request.
+- **Release.** Merging the release PR creates the git tag and the GitHub
+  release. That triggers the `release` workflow, which waits for your approval
+  on the `hex` environment, runs `just gate`, and publishes to Hex with the
+  `HEXPM_API_KEY` secret rather than the Keychain or OAuth login.
+- **Fallback.** Actions tab → **release** → **Run workflow** on `main` runs the
+  same gate and publish without a new release. The workflow refuses any ref
+  other than `main` or a `v*` tag.
+
+The bot does not run knope's `[[workflows]]`, so it can't publish to Hex (hence
+the workflow), and the README badge check that `just release` performs runs in
+the `test` workflow instead.
 
 One-time setup:
 
-1. Create an API key in your Hex account settings with write permission (the
-   `gleam` CLI has no command for this).
+1. Install [Knope Bot](https://github.com/marketplace/knope-bot) on this
+   repository only.
 2. Create a `hex` environment (Settings → Environments) with yourself as a
-   required reviewer.
-3. Add the key to that environment as a `HEXPM_API_KEY` secret.
-4. If `main` is protected, allow the workflow's token to push to it.
+   required reviewer, allowed from `main` and `v*` tags.
+3. Create an API key in your Hex account settings with write permission (the
+   `gleam` CLI has no command for this), and add it to that environment as a
+   `HEXPM_API_KEY` secret.
 
-The release commit is pushed with the workflow's token, and pushes made that way
-do not trigger the `test` workflow, so that commit gets no CI run (the gate
-already ran as part of the release). The workflow can't be run until it exists
-on `main`.
+This flow can't be exercised until it is on `main` and the bot is installed.
 
 ## Conventions for adding bindings
 
