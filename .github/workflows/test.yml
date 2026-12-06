@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   test:
@@ -28,3 +29,14 @@ jobs:
         run: |
           deno run -A scripts/render-runtime-floors.ts
           git diff --exit-code README.md
+      # The changed-file list comes from the API rather than git history, so
+      # the shallow checkout is enough.
+      - name: Check runtime-floor change file
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" \
+            --jq '.[] | select(.status != "removed") | .filename' \
+            | deno run scripts/check-floor-changeset.ts

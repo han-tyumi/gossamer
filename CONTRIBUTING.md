@@ -283,7 +283,8 @@ auto-rendered into the README badges via the `floors-render` lefthook hook.
 ### Versioning a floor change
 
 A floor change always gets a changelog entry that names the new minimum, written
-as a change file
+as a change file; CI fails a pull request that changes `runtime.toml` without
+adding one under `.changeset/`.
 
 | Change                               | Bump  |
 | ------------------------------------ | ----- |
