@@ -278,3 +278,15 @@ passes. After source or dep changes, run
 to verify the recorded floors still hold. The script walks forward if the floor
 regressed and walks backward if a fix lowered it. Updates to `runtime.toml` are
 auto-rendered into the README badges via the `floors-render` lefthook hook.
+
+### Versioning a floor change
+
+A raised floor always gets a changelog entry that names the new minimum.
+Lowering a floor is a patch. The bump for a raise depends on what users of the
+old floor lose:
+
+| Raising a floor                                                            | Bump  |
+| -------------------------------------------------------------------------- | ----- |
+| Nothing that worked on the old floor stops working                         | patch |
+| A workaround is removed, so something that worked there now fails          | minor |
+| A runtime, or a major line of one that has long been supported, is dropped | major |
