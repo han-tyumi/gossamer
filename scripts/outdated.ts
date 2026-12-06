@@ -118,14 +118,31 @@ function note(message: string): string {
 
 // --- 1. tools --------------------------------------------------------------
 
+type MiseOutdated = {
+  requested?: string | null;
+  current?: string | null;
+  bump?: string | null;
+  latest?: string | null;
+};
+
+/**
+ * Whether a `mise outdated --bump` entry is real drift. mise also lists a
+ * tool that is pinned at its latest version but not installed (as in CI,
+ * where only Deno is installed), with `bump: null` and `latest` equal to the
+ * pin; that is not drift.
+ */
+function drifted(t: MiseOutdated): boolean {
+  const target = t.bump ?? t.latest ?? undefined;
+  return target !== undefined && target !== (t.requested ?? t.current);
+}
+
 async function tools(): Promise<string> {
   const r = await run("mise", ["outdated", "--bump", "--json"]);
   if (!r.ok) return note(`mise outdated failed: ${r.stderr.trim()}`);
-  const data = JSON.parse(r.stdout || "{}") as Record<
-    string,
-    { requested?: string; current?: string; bump?: string; latest?: string }
-  >;
-  const rows = Object.entries(data).map(([name, t]) => [
+  const data = JSON.parse(r.stdout || "{}") as Record<string, MiseOutdated>;
+  const rows = Object.entries(data).filter(([, t]) => drifted(t)).map((
+    [name, t],
+  ) => [
     `\`${name}\``,
     t.requested ?? t.current ?? "?",
     t.bump ?? t.latest ?? "?",
@@ -464,9 +481,9 @@ async function compiler(): Promise<string> {
   if (!r.ok) return [...lines, note("mise outdated failed")].join("\n\n");
   const latest = (JSON.parse(r.stdout || "{}") as Record<
     string,
-    { bump?: string; latest?: string }
+    MiseOutdated
   >)["gleam"];
-  if (latest) {
+  if (latest && drifted(latest)) {
     lines.push(
       `Latest is \`${
         latest.bump ?? latest.latest
