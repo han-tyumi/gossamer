@@ -87,9 +87,13 @@ GitHub App configured by the `[bot]` section of `knope.toml`.
   release. That triggers the `release` workflow, which waits for your approval
   on the `hex` environment, runs `just gate`, and publishes to Hex with the
   `HEXPM_API_KEY` secret rather than the Keychain or OAuth login.
-- **Fallback.** Actions tab → **release** → **Run workflow** on `main` runs the
-  same gate and publish without a new release. The workflow refuses any ref
-  other than `main` or a `v*` tag.
+- **Fallback.** If the workflow didn't start or failed, use Actions tab →
+  **release** → **Run workflow** and pick the release's `v*` tag, so what is
+  published is exactly what was tagged. `main` is also accepted, but may already
+  hold commits newer than the tag. Any other ref is refused.
+- **Local releases.** `just release` creates a GitHub release too, so it also
+  starts the `release` workflow. It has already published; reject that run
+  instead of approving it.
 
 The bot does not run knope's `[[workflows]]`, so it can't publish to Hex (hence
 the workflow), and the README badge check that `just release` performs runs in
@@ -101,9 +105,12 @@ One-time setup:
    repository only.
 2. Create a `hex` environment (Settings → Environments) with yourself as a
    required reviewer, allowed from `main` and `v*` tags.
-3. Create an API key in your Hex account settings with write permission (the
-   `gleam` CLI has no command for this), and add it to that environment as a
-   `HEXPM_API_KEY` secret.
+3. Create an API key in your Hex account settings limited to publishing the
+   `gossamer` package (the `gleam` CLI has no command for this), and add it to
+   that environment as a `HEXPM_API_KEY` secret.
+4. Allow only squash merging (Settings → General), with the pull request title
+   as the commit title. The bot's PR check relies on that setting to accept a
+   Conventional Commit title.
 
 This flow can't be exercised until it is on `main` and the bot is installed.
 
