@@ -16,13 +16,6 @@ changelog = "CHANGELOG.md"
 enabled = true
 pull_request.title = "chore: prepare release $version"
 
-# Temporary, for 10.1.0 only: the commits since 10.0.0 include tooling
-# fixes typed `fix`, which would fill the changelog with entries package
-# users never see. The change file in `.changeset/` documents the release
-# instead. Remove this section once 10.1.0 is out.
-[changes]
-ignore_conventional_commits = true
-
 [[workflows]]
 name = "release"
 
