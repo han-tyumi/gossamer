@@ -88,6 +88,42 @@ checksum = "sha256:fedfd0ef48f3290cf144a0a20d77fb840e95b934073d2378d60f1fad7c91a
 url = "https://github.com/erlef/otp_builds/releases/download/OTP-29.1.3/otp-aarch64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/erlef/otp_builds/releases/assets/787066834"
 
+[[tools."github:knope-dev/knope"]]
+version = "0.24.0"
+backend = "github:knope-dev/knope"
+
+[tools."github:knope-dev/knope".options]
+version_prefix = "knope/v"
+
+[tools."github:knope-dev/knope"."platforms.linux-x64"]
+checksum = "sha256:256a1e8bfafb63f49e8b649243767aae0f43c1a8f109a69a251993dcbd6a0c38"
+url = "https://github.com/knope-dev/knope/releases/download/knope/v0.24.0/knope-x86_64-unknown-linux-musl.tgz"
+url_api = "https://api.github.com/repos/knope-dev/knope/releases/assets/742082785"
+
+[tools."github:knope-dev/knope"."platforms.linux-x64-baseline"]
+checksum = "sha256:256a1e8bfafb63f49e8b649243767aae0f43c1a8f109a69a251993dcbd6a0c38"
+checksum_source = "mise-versions"
+url = "https://github.com/knope-dev/knope/releases/download/knope/v0.24.0/knope-x86_64-unknown-linux-musl.tgz"
+url_api = "https://api.github.com/repos/knope-dev/knope/releases/assets/742082785"
+
+[tools."github:knope-dev/knope"."platforms.linux-x64-musl"]
+checksum = "sha256:256a1e8bfafb63f49e8b649243767aae0f43c1a8f109a69a251993dcbd6a0c38"
+checksum_source = "mise-versions"
+url = "https://github.com/knope-dev/knope/releases/download/knope/v0.24.0/knope-x86_64-unknown-linux-musl.tgz"
+url_api = "https://api.github.com/repos/knope-dev/knope/releases/assets/742082785"
+
+[tools."github:knope-dev/knope"."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:256a1e8bfafb63f49e8b649243767aae0f43c1a8f109a69a251993dcbd6a0c38"
+checksum_source = "mise-versions"
+url = "https://github.com/knope-dev/knope/releases/download/knope/v0.24.0/knope-x86_64-unknown-linux-musl.tgz"
+url_api = "https://api.github.com/repos/knope-dev/knope/releases/assets/742082785"
+
+[tools."github:knope-dev/knope"."platforms.macos-arm64"]
+checksum = "sha256:f4ec9c215b4e6647df0eb664633a8b5b7118d394619e435c24d9a2e993279536"
+checksum_source = "mise-versions"
+url = "https://github.com/knope-dev/knope/releases/download/knope/v0.24.0/knope-aarch64-apple-darwin.tgz"
+url_api = "https://api.github.com/repos/knope-dev/knope/releases/assets/742082787"
+
 [[tools.gleam]]
 version = "1.19.2"
 backend = "aqua:gleam-lang/gleam"
