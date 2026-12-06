@@ -46,6 +46,10 @@ the changelog entry and decides the bump (`fix:` patch, `feat:` minor, `!` or a
 `BREAKING CHANGE:` footer major; `build:`, `ci:`, `docs:`, `test:` and `chore:`
 none). Commits inside the branch don't reach the changelog.
 
+Use `fix:` and `feat:` only for changes a package user would notice. A fix to
+the build, tests, scripts or CI is `build:`, `test:`, `chore:` or `ci:`, even
+when it fixes a bug, so that it stays out of the changelog.
+
 Releases are cut by a maintainer, either through
 [GitHub Actions](#releasing-from-github-actions) or locally from a clean `main`:
 
@@ -274,3 +278,15 @@ passes. After source or dep changes, run
 to verify the recorded floors still hold. The script walks forward if the floor
 regressed and walks backward if a fix lowered it. Updates to `runtime.toml` are
 auto-rendered into the README badges via the `floors-render` lefthook hook.
+
+### Versioning a floor change
+
+A raised floor always gets a changelog entry that names the new minimum.
+Lowering a floor is a patch. The bump for a raise depends on what users of the
+old floor lose:
+
+| Raising a floor                                                            | Bump  |
+| -------------------------------------------------------------------------- | ----- |
+| Nothing that worked on the old floor stops working                         | patch |
+| A workaround is removed, so something that worked there now fails          | minor |
+| A runtime, or a major line of one that has long been supported, is dropped | major |
