@@ -38,7 +38,15 @@ just watch build test
 
 Commits use [Conventional Commits](https://www.conventionalcommits.org/) —
 [knope](https://knope.tech/) reads them to generate the changelog section and
-bump the version. To release, run from a clean `main`:
+bump the version.
+
+Pull requests are squash-merged, so each lands on `main` as one commit whose
+message is the PR title. Write the title as a Conventional Commit: it becomes
+the changelog entry and decides the bump (`fix:` patch, `feat:` minor, `!` or a
+`BREAKING CHANGE:` footer major; `build:`, `ci:`, `docs:`, `test:` and `chore:`
+none). Commits inside the branch don't reach the changelog.
+
+To release, run from a clean `main`:
 
 ```sh
 just release
