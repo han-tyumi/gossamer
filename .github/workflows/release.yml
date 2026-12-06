@@ -17,10 +17,12 @@ concurrency:
 
 jobs:
   release:
-    # Publish from main or a version tag only; skipping here also avoids
-    # asking the `hex` environment's reviewers to approve a run that
-    # would fail.
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    # Publish from main or a version tag only. A release event counts
+    # only when Knope Bot created the release: `just release` creates one
+    # too, and has already published by then.
+    if: >-
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) &&
+      (github.event_name == 'workflow_dispatch' || github.event.release.author.login == 'knope-bot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: hex
@@ -42,3 +44,24 @@ jobs:
       - run: just publish --yes
         env:
           HEXPM_API_KEY: ${{ secrets.HEXPM_API_KEY }}
+
+  # Adds a link to the published package to the GitHub release notes.
+  # Kept apart from the publish job so the job holding the Hex key never
+  # has write access to the repository.
+  link:
+    needs: release
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Link the release to Hex
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          BODY: ${{ github.event.release.body }}
+        run: |
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes "$BODY
+
+          Published to Hex: https://hex.pm/packages/gossamer/${TAG#v}"

@@ -89,16 +89,17 @@ GitHub App configured by the `[bot]` section of `knope.toml`.
   prose, add a [change file](https://knope.tech/reference/concepts/change-file/)
   to a pull request.
 - **Release.** Merging the release PR creates the git tag and the GitHub
-  release. That triggers the `release` workflow, which waits for a maintainer's
-  approval on the `hex` environment, runs `just gate`, and publishes to Hex with
-  the `HEXPM_API_KEY` secret rather than a local login.
+  release. That triggers the `release` workflow, which runs `just gate` and
+  publishes to Hex with the `HEXPM_API_KEY` secret rather than a local login.
+  Merging the release PR is the only approval step. Once published, the workflow
+  adds a link to the Hex package to the GitHub release notes.
 - **Fallback.** If the workflow didn't start or failed, use Actions tab →
   **release** → **Run workflow** and pick the release's `v*` tag, so what is
   published is exactly what was tagged. `main` is also accepted, but may already
   hold commits newer than the tag. Any other ref is refused.
-- **Local releases.** `just release` creates a GitHub release too, so it also
-  starts the `release` workflow. The local run has already published, so reject
-  that run instead of approving it.
+- **Local releases.** `just release` publishes by itself. The GitHub release it
+  creates does not start a second publish: the workflow only acts on releases
+  created by Knope Bot.
 
 The bot does not run knope's `[[workflows]]`, so it can't publish to Hex (hence
 the workflow), and the README badge check that `just release` performs runs in
@@ -109,8 +110,8 @@ for forks and future maintainers:
 
 1. Install [Knope Bot](https://github.com/marketplace/knope-bot) on this
    repository only.
-2. Create a `hex` environment (Settings → Environments) with a maintainer as a
-   required reviewer, allowed from `main` and `v*` tags.
+2. Create a `hex` environment (Settings → Environments) allowed only from `main`
+   and `v*` tags, so the Hex key is out of reach of other branches.
 3. Create a Hex API key in the package owner's account settings, limited to
    publishing the `gossamer` package (the `gleam` CLI has no command for this),
    and add it to that environment as a `HEXPM_API_KEY` secret.
