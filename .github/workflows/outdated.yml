@@ -1,0 +1,44 @@
+name: outdated
+
+# Monthly drift report (tools, packages, Action pins, upstream issues,
+# compiler). The job fails when `scripts/outdated.ts --check` finds drift
+# or cannot check a section, and that failed run is the notification. The
+# full report is in the run's summary. `workflow_dispatch` starts it by
+# hand from the Actions tab.
+on:
+  schedule:
+    - cron: "23 4 3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  outdated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Install only Deno, which runs the script. Unlike test.yml, do not
+      # set MISE_DISABLE_TOOLS: that hides the disabled tools from
+      # `mise outdated`, so Erlang and rebar would silently drop out of the
+      # report. `mise outdated --bump` reads every pin in mise.toml without
+      # installing it, so skipping the Erlang install (which fails under
+      # `--locked` off the lock's runner image) loses nothing.
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: deno
+      # One run: the report goes to the job summary and the log, and
+      # pipefail keeps the script's exit status (1 on drift) from being
+      # hidden by `tee`.
+      - name: Report drift
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Also read by mise for its GitHub release lookups.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          deno run -A scripts/outdated.ts --check | tee -a "$GITHUB_STEP_SUMMARY"
