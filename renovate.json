@@ -1,0 +1,19 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "group:allNonMajor",
+    "schedule:monthly",
+    ":semanticCommitTypeAll(chore)"
+  ],
+  "minimumReleaseAge": "7 days",
+  "ignorePaths": ["**/node_modules/**"],
+  "packageRules": [
+    {
+      "description": "gossamer is a library: keep the dependency ranges in gleam.toml and move only the lock.",
+      "matchManagers": ["gleam"],
+      "rangeStrategy": "update-lockfile"
+    }
+  ]
+}
