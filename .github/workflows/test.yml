@@ -38,5 +38,5 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" \
-            --jq '.[] | select(.status != "removed") | .filename' \
+            --jq '.[] | select(.status != "removed") | {filename, patch}' \
             | deno run scripts/check-floor-changeset.ts
