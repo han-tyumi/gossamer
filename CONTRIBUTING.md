@@ -91,7 +91,8 @@ GitHub App configured by the `[bot]` section of `knope.toml`.
 - **Release.** Merging the release PR creates the git tag and the GitHub
   release. That triggers the `release` workflow, which runs `just gate` and
   publishes to Hex with the `HEXPM_API_KEY` secret rather than a local login.
-  Merging the release PR is the only approval step.
+  Merging the release PR is the only approval step. Once published, the workflow
+  adds a link to the Hex package to the GitHub release notes.
 - **Fallback.** If the workflow didn't start or failed, use Actions tab →
   **release** → **Run workflow** and pick the release's `v*` tag, so what is
   published is exactly what was tagged. `main` is also accepted, but may already
