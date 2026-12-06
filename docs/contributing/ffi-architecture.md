@@ -94,6 +94,17 @@ constructors:
 - `Result$Ok(value)`, `Result$Error(value)` instead of `new Ok(value)`,
   `new Error(value)`.
 
+Variants are tested with the generated `Type$isVariant(value)` checks and read
+with the accessor functions (`Type$Variant$field(value)`); the fields on the
+generated classes are deprecated.
+
+For generic types the checks are TypeScript type predicates that narrow to the
+variant's class. Don't rely on the type in the other branch. A variant with no
+fields is an empty class, which every other variant is assignable to, so after
+an early return on `Step$isDone(step)` TypeScript narrows `step` to `never`
+rather than to `Next`. The accessor calls that follow need an explicit cast, as
+in `src/utils/iteration.ffi.ts`.
+
 ## Utilities
 
 `src/utils/` contains helpers for Gleam/JavaScript type conversions:
