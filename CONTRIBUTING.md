@@ -273,7 +273,7 @@ with `just outdated`.
 passes. After source or dep changes, run
 
 ```sh
-./scripts/find-runtime-floor.sh
+just floors
 ```
 
 to verify the recorded floors still hold. The script walks forward if the floor
@@ -283,7 +283,7 @@ auto-rendered into the README badges via the `floors-render` lefthook hook.
 ### Versioning a floor change
 
 A floor change always gets a changelog entry that names the new minimum, written
-as a change file:
+as a change file
 
 | Change                               | Bump  |
 | ------------------------------------ | ----- |

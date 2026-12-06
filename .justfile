@@ -58,6 +58,13 @@ docs:
 outdated *args:
     deno run -A scripts/outdated.ts {{ args }}
 
+# Verifies the recorded runtime floors in runtime.toml, or updates them.
+# Pass runtimes (nodejs, deno, bun) to limit the run; slow, it installs
+# versions through mise.
+[group('release')]
+floors *runtimes:
+    deno run -A scripts/find-runtime-floor.ts {{ runtimes }}
+
 [group('release')]
 gate: clean build check test examples docs
 

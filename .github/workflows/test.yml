@@ -26,5 +26,5 @@ jobs:
       # runtime-floor badges, so verify they match runtime.toml here.
       - name: Check runtime-floor badges
         run: |
-          ./scripts/render-runtime-floors.sh
+          deno run -A scripts/render-runtime-floors.ts
           git diff --exit-code README.md

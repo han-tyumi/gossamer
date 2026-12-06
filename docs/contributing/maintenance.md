@@ -50,7 +50,7 @@ justified (a recipe flag, an FFI guard, a test skip) and the reference to it.
 ## 5. Re-verify floors
 
 ```sh
-./scripts/find-runtime-floor.sh
+just floors
 ```
 
 See [Verifying runtime floors](../../CONTRIBUTING.md#verifying-runtime-floors).
