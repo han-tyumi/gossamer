@@ -452,7 +452,7 @@ async function upstreamIssues(): Promise<string> {
 async function compiler(): Promise<string> {
   const mise = await readText("mise.toml");
   const toml = await readText("gleam.toml");
-  const pin = mise.match(/gleam-lang\/gleam"\s*=\s*"([^"]+)"/)?.[1];
+  const pin = mise.match(/^gleam\s*=\s*"([^"]+)"/m)?.[1];
   const req = toml.match(/^gleam\s*=\s*"([^"]+)"/m)?.[1];
   if (!pin || !req) return note("could not read the Gleam pin or constraint");
   const lines = [`Pinned \`${pin}\`; gleam.toml requires \`${req}\`.`];
@@ -465,7 +465,7 @@ async function compiler(): Promise<string> {
   const latest = (JSON.parse(r.stdout || "{}") as Record<
     string,
     { bump?: string; latest?: string }
-  >)["aqua:gleam-lang/gleam"];
+  >)["gleam"];
   if (latest) {
     lines.push(
       `Latest is \`${
