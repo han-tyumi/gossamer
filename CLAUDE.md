@@ -36,7 +36,7 @@ just bootstrap          # initial setup
 just watch build test   # dev loop with watch mode
 just build              # compile TS FFI + Gleam
 just test               # run tests on Deno, Node.js, Bun
-just check              # type-check TypeScript
+just check              # type-check and lint TypeScript
 just format             # format all code
 just docs               # generate docs
 just clean              # clean build artifacts

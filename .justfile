@@ -41,6 +41,7 @@ examples:
 [group('build')]
 check:
     deno check --all 'src/**/*.ts' 'test/**/*.ts' 'scripts/**/*.ts'
+    deno lint
 
 [group('build')]
 format:
