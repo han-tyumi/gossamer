@@ -46,7 +46,8 @@ the changelog entry and decides the bump (`fix:` patch, `feat:` minor, `!` or a
 `BREAKING CHANGE:` footer major; `build:`, `ci:`, `docs:`, `test:` and `chore:`
 none). Commits inside the branch don't reach the changelog.
 
-To release, run from a clean `main`:
+Releases are cut by a maintainer, either through
+[GitHub Actions](#releasing-from-github-actions) or locally from a clean `main`:
 
 ```sh
 just release
@@ -59,7 +60,7 @@ clean tree, `just gate`, README badge sync), prepares the release commit
 publishes — see `knope.toml` for the workflow.
 
 Hex authentication uses the `gleam hex authenticate` login by default. To
-publish with an API key instead, store one in the macOS Keychain once —
+publish with an API key instead on macOS, store one in the Keychain once —
 `security add-generic-password -a "$USER" -s hexpm-gossamer-publish -w` — and
 the recipe picks it up and validates it automatically; delete the entry to
 return to the OAuth login.
@@ -71,7 +72,7 @@ path; the bot builds its release PR from commits and change files.
 
 ### Releasing from GitHub Actions
 
-Without the Mac, releases are driven by
+Releases can also be cut without a local checkout, through
 [Knope Bot](https://knope.tech/reference/knope-bot-github-app/features/), a
 GitHub App configured by the `[bot]` section of `knope.toml`.
 
@@ -79,40 +80,39 @@ GitHub App configured by the `[bot]` section of `knope.toml`.
   Conventional Commit (the PR title, given squash merging) or a change file.
 - **Release PR.** The bot keeps a standing pull request open from
   `knope/release`, titled `chore: prepare release <version>`. Its body previews
-  the changelog, and you can edit it. It bumps `gleam.toml`,
+  the changelog, which maintainers can edit. It bumps `gleam.toml`,
   `examples/basic/manifest.toml` and `CHANGELOG.md`. For entries that need
   prose, add a [change file](https://knope.tech/reference/concepts/change-file/)
   to a pull request.
 - **Release.** Merging the release PR creates the git tag and the GitHub
-  release. That triggers the `release` workflow, which waits for your approval
-  on the `hex` environment, runs `just gate`, and publishes to Hex with the
-  `HEXPM_API_KEY` secret rather than the Keychain or OAuth login.
+  release. That triggers the `release` workflow, which waits for a maintainer's
+  approval on the `hex` environment, runs `just gate`, and publishes to Hex with
+  the `HEXPM_API_KEY` secret rather than a local login.
 - **Fallback.** If the workflow didn't start or failed, use Actions tab →
   **release** → **Run workflow** and pick the release's `v*` tag, so what is
   published is exactly what was tagged. `main` is also accepted, but may already
   hold commits newer than the tag. Any other ref is refused.
 - **Local releases.** `just release` creates a GitHub release too, so it also
-  starts the `release` workflow. It has already published; reject that run
-  instead of approving it.
+  starts the `release` workflow. The local run has already published, so reject
+  that run instead of approving it.
 
 The bot does not run knope's `[[workflows]]`, so it can't publish to Hex (hence
 the workflow), and the README badge check that `just release` performs runs in
 the `test` workflow instead.
 
-One-time setup:
+One-time repository setup, already done for this repository and recorded here
+for forks and future maintainers:
 
 1. Install [Knope Bot](https://github.com/marketplace/knope-bot) on this
    repository only.
-2. Create a `hex` environment (Settings → Environments) with yourself as a
+2. Create a `hex` environment (Settings → Environments) with a maintainer as a
    required reviewer, allowed from `main` and `v*` tags.
-3. Create an API key in your Hex account settings limited to publishing the
-   `gossamer` package (the `gleam` CLI has no command for this), and add it to
-   that environment as a `HEXPM_API_KEY` secret.
+3. Create a Hex API key in the package owner's account settings, limited to
+   publishing the `gossamer` package (the `gleam` CLI has no command for this),
+   and add it to that environment as a `HEXPM_API_KEY` secret.
 4. Allow only squash merging (Settings → General), with the pull request title
    as the commit title. The bot's PR check relies on that setting to accept a
    Conventional Commit title.
-
-This flow can't be exercised until it is on `main` and the bot is installed.
 
 ## Conventions for adding bindings
 
