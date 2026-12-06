@@ -39,7 +39,7 @@ command = "just gate"
 # the release-gate guardrail.
 [[workflows.steps]]
 type = "Command"
-command = './scripts/render-runtime-floors.sh && { git diff --exit-code README.md || { echo "README runtime-floor badges out of sync — commit the render output" >&2; exit 1; }; }'
+command = 'deno run -A scripts/render-runtime-floors.ts && { git diff --exit-code README.md || { echo "README runtime-floor badges out of sync — commit the render output" >&2; exit 1; }; }'
 shell = true
 
 # Generates the changelog section from conventional commits and bumps

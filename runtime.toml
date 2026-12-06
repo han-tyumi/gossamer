@@ -1,6 +1,6 @@
 # Minimum runtime versions where `gleam test` passes for gossamer's `src/`.
-# Verified or updated by `./scripts/find-runtime-floor.sh`.
-# Rendered into README.md badges by `./scripts/render-runtime-floors.sh`.
+# Verified or updated by `scripts/find-runtime-floor.ts`.
+# Rendered into README.md badges by `scripts/render-runtime-floors.ts`.
 
 [floors]
 nodejs = "24.7.0"

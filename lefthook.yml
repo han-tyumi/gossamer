@@ -32,7 +32,7 @@ pre-commit:
 
     floors-render:
       glob: "runtime.toml"
-      run: ./scripts/render-runtime-floors.sh
+      run: deno run -A scripts/render-runtime-floors.ts
       stage_fixed: true
 
     test:
