@@ -186,6 +186,12 @@ When applying this policy to a new gap:
    for Pattern 2, it asserts the thrown error's message contains the binding
    name.
 
+Runtime behaviour the specs leave undefined (such as whether a pending
+`AbortSignal.timeout` keeps the process alive) is not a gap in this sense: no
+upstream fix is expected, so it gets a doc note and a
+[`docs/runtime-gaps.md`](./docs/runtime-gaps.md) entry under "Process lifetime"
+but no divergence test.
+
 ### What gossamer doesn't do
 
 - **No `Result` wrap purely for runtime divergence.** That would add unwrap
