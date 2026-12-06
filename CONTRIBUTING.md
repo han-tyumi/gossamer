@@ -281,12 +281,21 @@ auto-rendered into the README badges via the `floors-render` lefthook hook.
 
 ### Versioning a floor change
 
-A raised floor always gets a changelog entry that names the new minimum.
-Lowering a floor is a patch. The bump for a raise depends on what users of the
-old floor lose:
+A floor change always gets a changelog entry that names the new minimum, written
+as a change file:
 
-| Raising a floor                                                            | Bump  |
-| -------------------------------------------------------------------------- | ----- |
-| Nothing that worked on the old floor stops working                         | patch |
-| A workaround is removed, so something that worked there now fails          | minor |
-| A runtime, or a major line of one that has long been supported, is dropped | major |
+| Change                               | Bump  |
+| ------------------------------------ | ----- |
+| Lowering a floor                     | patch |
+| Raising a floor                      | minor |
+| Dropping support for a whole runtime | major |
+
+Raising a floor is a minor even when nothing stops working on the old versions:
+they are no longer tested, and the bump tells their users so. It stays a minor
+when a workaround for the old versions is removed, since those versions are now
+below the floor.
+
+These are minimums for the floor change alone. If the same release also changes
+gossamer's API or behaviour on supported versions, for example because a runtime
+changed an API that gossamer mirrors, that change is breaking in its own right
+and makes the release a major through the usual `!` or `BREAKING CHANGE:` route.
