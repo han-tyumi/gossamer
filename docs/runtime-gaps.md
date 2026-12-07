@@ -63,14 +63,15 @@ bundles its own time zone database, so no upstream fix is expected.
   Deno report `"Etc/Unknown"` when the `TZ` environment variable is empty),
   `local` returns `"UTC"`, so `time_zone.is_valid(local())` always holds.
   Compare zones by their rules, not their names.
-- **`time_zone` rules** — a zone's offsets can differ between runtimes, and
-  between versions of one runtime, for zones whose rules changed recently or are
-  contested. Today the runtimes disagree for about a dozen zones: Node.js
-  carries newer data than Deno and Bun for some (for example
+- **`time_zone` rules** — a zone's offsets and transitions can differ between
+  runtimes, and between versions of one runtime, for zones whose rules changed
+  recently or are contested. Today the runtimes disagree for about a dozen
+  zones: Node.js carries newer data than Deno and Bun for some (for example
   `America/Vancouver`, `America/Edmonton`, `America/Winnipeg`, and
   `Africa/Casablanca`), and Deno differs from the other two for a few (for
-  example `Europe/Chisinau`). The functions return what the running runtime
-  knows; newer runtime versions carry newer data.
+  example `Europe/Chisinau`). So `next_transition` can return `Ok(None)` on one
+  runtime and a transition on another. The functions return what the running
+  runtime knows; newer runtime versions carry newer data.
 
 ## All three runtimes
 

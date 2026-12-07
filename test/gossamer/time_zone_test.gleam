@@ -1,4 +1,5 @@
 import gleam/list
+import gleam/option.{None, Some}
 import gleam/time/calendar.{Date, TimeOfDay}
 import gleam/time/duration
 import gleam/time/timestamp.{type Timestamp}
@@ -535,4 +536,106 @@ pub fn to_timestamp_from_calendar_test() {
       in: "America/New_York",
     )
   time_zone.to_timestamp(skipped) |> should.equal(at("2026-03-08T07:30:00Z"))
+}
+
+// Transitions
+
+const new_york = "America/New_York"
+
+pub fn next_transition_test() {
+  time_zone.next_transition(at("2026-01-01T00:00:00Z"), in: new_york)
+  |> should.equal(Ok(Some(at("2026-03-08T07:00:00Z"))))
+}
+
+pub fn next_transition_at_transition_returns_following_test() {
+  time_zone.next_transition(at("2026-03-08T07:00:00Z"), in: new_york)
+  |> should.equal(Ok(Some(at("2026-11-01T06:00:00Z"))))
+}
+
+pub fn next_transition_just_before_transition_test() {
+  let before =
+    timestamp.add(at("2026-03-08T07:00:00Z"), duration.nanoseconds(-1))
+  time_zone.next_transition(before, in: new_york)
+  |> should.equal(Ok(Some(at("2026-03-08T07:00:00Z"))))
+}
+
+pub fn previous_transition_at_transition_returns_preceding_test() {
+  time_zone.previous_transition(at("2026-03-08T07:00:00Z"), in: new_york)
+  |> should.equal(Ok(Some(at("2025-11-02T06:00:00Z"))))
+}
+
+pub fn previous_transition_just_after_transition_test() {
+  let after = timestamp.add(at("2026-03-08T07:00:00Z"), duration.nanoseconds(1))
+  time_zone.previous_transition(after, in: new_york)
+  |> should.equal(Ok(Some(at("2026-03-08T07:00:00Z"))))
+}
+
+pub fn transition_changes_offset_test() {
+  let assert Ok(Some(next)) =
+    time_zone.next_transition(at("2026-01-01T00:00:00Z"), in: new_york)
+  let assert Ok(Some(previous)) =
+    time_zone.previous_transition(at("2026-01-01T00:00:00Z"), in: new_york)
+  list.each([next, previous], fn(transition) {
+    let before = timestamp.add(transition, duration.nanoseconds(-1))
+    let assert Ok(offset_before) = time_zone.offset(before, in: new_york)
+    let assert Ok(offset_at) = time_zone.offset(transition, in: new_york)
+    assert offset_before != offset_at
+  })
+  assert time_zone.offset(next, in: new_york) == Ok(duration.hours(-4))
+  assert time_zone.offset(previous, in: new_york) == Ok(duration.hours(-5))
+}
+
+pub fn transition_without_transitions_test() {
+  let now = at("2026-01-01T00:00:00Z")
+  list.each(["UTC", "+05:30"], fn(zone) {
+    time_zone.next_transition(now, in: zone) |> should.equal(Ok(None))
+    time_zone.previous_transition(now, in: zone) |> should.equal(Ok(None))
+  })
+}
+
+pub fn transition_ended_rules_test() {
+  let now = at("2026-01-01T00:00:00Z")
+  list.each(["Asia/Tokyo", "Asia/Kolkata"], fn(zone) {
+    time_zone.next_transition(now, in: zone) |> should.equal(Ok(None))
+    let assert Ok(Some(_)) = time_zone.previous_transition(now, in: zone)
+  })
+}
+
+pub fn transition_invalid_zone_test() {
+  let now = timestamp.from_unix_seconds(0)
+  list.each(invalid_zones, fn(zone) {
+    time_zone.next_transition(now, in: zone) |> should.be_error
+    time_zone.previous_transition(now, in: zone) |> should.be_error
+  })
+}
+
+pub fn transition_out_of_range_test() {
+  let beyond = timestamp.from_unix_seconds(max_seconds + 1)
+  let below = timestamp.from_unix_seconds(-max_seconds - 1)
+  list.each([beyond, below], fn(instant) {
+    time_zone.next_transition(instant, in: new_york) |> should.be_error
+    time_zone.previous_transition(instant, in: new_york) |> should.be_error
+  })
+}
+
+pub fn transition_range_edges_test() {
+  let top = timestamp.from_unix_seconds(max_seconds)
+  let bottom = timestamp.from_unix_seconds(-max_seconds)
+  // Nothing later can be represented, and nothing precedes a zone's first
+  // transition.
+  assert time_zone.next_transition(top, in: new_york) == Ok(None)
+  assert time_zone.previous_transition(bottom, in: new_york) == Ok(None)
+  time_zone.previous_transition(top, in: new_york) |> should.be_ok
+  time_zone.next_transition(bottom, in: new_york) |> should.be_ok
+}
+
+pub fn transition_after_skipped_earlier_test() {
+  let assert Ok(Skipped(earlier:, ..)) =
+    time_zone.from_calendar(
+      date: Date(2026, calendar.March, 8),
+      time: TimeOfDay(2, 30, 0, 0),
+      in: new_york,
+    )
+  time_zone.next_transition(earlier, in: new_york)
+  |> should.equal(Ok(Some(at("2026-03-08T07:00:00Z"))))
 }

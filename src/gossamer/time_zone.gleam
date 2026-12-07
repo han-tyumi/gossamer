@@ -1,7 +1,8 @@
 //// Time zone rules for [`gleam/time`](https://hexdocs.pm/gleam_time/):
 //// UTC offsets, converting between an instant and a wall-clock date
-//// and time in a zone, and resolving a wall-clock time that is
-//// ambiguous or skipped around a daylight saving change.
+//// and time in a zone, resolving a wall-clock time that is
+//// ambiguous or skipped around a daylight saving change, and finding
+//// the moments the UTC offset changes.
 ////
 //// `gleam/time` has no time zone rules of its own: its `calendar`
 //// module only knows UTC and the host's current offset. This module
@@ -48,6 +49,7 @@
 //// > round such an offset to the minute, and RFC 3339 cannot represent
 //// > it. Use [`to_calendar`](#to_calendar) for the wall-clock time.
 
+import gleam/option.{type Option}
 import gleam/time/calendar.{type Date, type TimeOfDay}
 import gleam/time/duration.{type Duration}
 import gleam/time/timestamp.{type Timestamp}
@@ -75,7 +77,9 @@ pub type Resolution {
   /// For 02:30 on the day New York starts daylight saving time, the
   /// clocks skip from 02:00 to 03:00, a gap of one hour. `earlier` is
   /// 01:30 EST (06:30 UTC) and `later` is 03:30 EDT (07:30 UTC). To get a
-  /// single instant, use [`to_timestamp`](#to_timestamp).
+  /// single instant, use [`to_timestamp`](#to_timestamp). For the moment the
+  /// clocks changed, apply [`next_transition`](#next_transition) to
+  /// `earlier`.
   Skipped(earlier: Timestamp, later: Timestamp)
 }
 
@@ -231,3 +235,69 @@ pub fn to_timestamp(resolution: Resolution) -> Timestamp {
     Skipped(later:, ..) -> later
   }
 }
+
+/// The first moment after `timestamp` at which the UTC offset of
+/// `time_zone` changes. A `timestamp` that is itself a transition returns
+/// the following one. The [`offset`](#offset) at the returned instant is
+/// the new offset.
+///
+/// Returns `Ok(None)` if the zone has no later transition that `Temporal`
+/// can represent: fixed offsets, `"UTC"` and zones whose rules have ended,
+/// such as `Asia/Tokyo`. Returns an error if `time_zone` is invalid or
+/// `timestamp` is outside the range `Temporal` supports
+/// (8,640,000,000,000 seconds either side of the Unix epoch).
+///
+/// Equivalent to JavaScript's `Temporal.ZonedDateTime.getTimeZoneTransition`
+/// with direction `"next"`.
+///
+/// > **Note**: Transitions come from the runtime's own time zone database
+/// > and can differ between runtimes for some zones. See
+/// > [runtime gaps](../runtime-gaps.html).
+///
+/// ## Examples
+///
+/// ```gleam
+/// // New York starts daylight saving time on 2026-03-08.
+/// let assert Ok(start) = timestamp.parse_rfc3339("2026-01-01T00:00:00Z")
+/// time_zone.next_transition(start, in: "America/New_York")
+/// // -> Ok(Some(2026-03-08T07:00:00Z))
+/// ```
+///
+@external(javascript, "./time_zone.ffi.mjs", "next_transition")
+pub fn next_transition(
+  timestamp: Timestamp,
+  in time_zone: String,
+) -> Result(Option(Timestamp), Nil)
+
+/// The last moment before `timestamp` at which the UTC offset of
+/// `time_zone` changed. A `timestamp` that is itself a transition returns
+/// the preceding one. The [`offset`](#offset) at the returned instant is
+/// the new offset.
+///
+/// Returns `Ok(None)` if the zone has no earlier transition that `Temporal`
+/// can represent: fixed offsets, `"UTC"` and any instant before the zone's
+/// first transition. Returns an error if
+/// `time_zone` is invalid or `timestamp` is outside the range `Temporal`
+/// supports (8,640,000,000,000 seconds either side of the Unix epoch).
+///
+/// Equivalent to JavaScript's `Temporal.ZonedDateTime.getTimeZoneTransition`
+/// with direction `"previous"`.
+///
+/// > **Note**: Transitions come from the runtime's own time zone database
+/// > and can differ between runtimes for some zones. See
+/// > [runtime gaps](../runtime-gaps.html).
+///
+/// ## Examples
+///
+/// ```gleam
+/// // New York left daylight saving time on 2025-11-02.
+/// let assert Ok(start) = timestamp.parse_rfc3339("2026-01-01T00:00:00Z")
+/// time_zone.previous_transition(start, in: "America/New_York")
+/// // -> Ok(Some(2025-11-02T06:00:00Z))
+/// ```
+///
+@external(javascript, "./time_zone.ffi.mjs", "previous_transition")
+pub fn previous_transition(
+  timestamp: Timestamp,
+  in time_zone: String,
+) -> Result(Option(Timestamp), Nil)
