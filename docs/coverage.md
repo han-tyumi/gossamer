@@ -324,9 +324,9 @@ saving change, and finding the moments a zone's offset changes (transitions). No
 
 Not bound: the `Temporal` types themselves (`ZonedDateTime`, `Duration`,
 `PlainYearMonth`, `PlainMonthDay`, and the rest), non-ISO calendars, and
-calendar arithmetic and rounding for now.
+calendar arithmetic and rounding.
 
-Temporal is available from Node.js 26, so this module sets the Node.js floor.
+Temporal is available from Node.js 26.
 
 ### Delegated
 

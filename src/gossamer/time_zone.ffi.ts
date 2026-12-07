@@ -42,11 +42,7 @@ function toZonedDateTime(
   timestamp: Timestamp$,
   timeZone: string,
 ): Temporal.ZonedDateTime {
-  if (!isValidTimeZone(timeZone)) throw new RangeError("invalid time zone");
   const [seconds, nanoseconds] = to_unix_seconds_and_nanoseconds(timestamp);
-  if (!Number.isSafeInteger(seconds) || !Number.isSafeInteger(nanoseconds)) {
-    throw new RangeError("timestamp out of range");
-  }
   return new Temporal.ZonedDateTime(
     BigInt(seconds) * NANOSECONDS_PER_SECOND + BigInt(nanoseconds),
     timeZone,
@@ -117,11 +113,9 @@ export const from_calendar: typeof $timeZone.from_calendar = (
   try {
     if (!isValidTimeZone(timeZone)) return Result$Error(undefined);
     const nanoseconds = TimeOfDay$TimeOfDay$nanoseconds(time);
-    if (!(nanoseconds >= 0 && nanoseconds < 1_000_000_000)) {
-      return Result$Error(undefined);
-    }
     // The PlainDateTime constructor rejects out-of-range fields rather
-    // than clamping them.
+    // than clamping them, including the sub-second fields a nanosecond
+    // count outside 0 to 999_999_999 splits into.
     const wallClock = new Temporal.PlainDateTime(
       Date$Date$year(date),
       month_to_int(Date$Date$month(date)),

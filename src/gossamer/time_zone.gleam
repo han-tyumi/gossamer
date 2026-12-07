@@ -23,9 +23,9 @@
 //// time zone database. These are accepted:
 ////
 //// - IANA time zone names, in any letter case: `"Europe/Paris"`,
-////   `"europe/paris"`.
+////   `"europe/paris"`, `"Etc/GMT+5"`.
 //// - Aliases and legacy names: `"Asia/Calcutta"`, `"US/Pacific"`,
-////   `"EST5EDT"`, `"Etc/GMT+5"`.
+////   `"EST5EDT"`.
 //// - `"UTC"`, in any letter case.
 //// - Fixed offsets from UTC: `"+05"`, `"+0530"`, `"+05:30"`, `"-00:00"`.
 ////
@@ -35,17 +35,19 @@
 //// The string you pass is never normalized or returned.
 ////
 //// [`gossamer/intl.time_zones`](./intl.html#time_zones) lists the names the
-//// runtime supports. That list omits `"UTC"`, fixed offsets and aliases,
-//// all of which this module accepts.
+//// runtime supports. That list is not the set this module accepts: it
+//// never includes fixed offsets, and whether `"UTC"` and a given alias
+//// appear depends on the runtime.
 ////
-//// > **Note**: The time zone database is the runtime's own, so a zone's
-//// > rules can differ between Node.js, Deno and Bun. See
-//// > [runtime gaps](../runtime-gaps.html).
+//// > **Note**: Each runtime bundles its own time zone database, so a
+//// > zone's rules can differ between runtimes and between versions of one
+//// > runtime. See [runtime gaps](../runtime-gaps.html).
 ////
-//// > **Note**: `gleam/time`'s `timestamp.to_rfc3339` rounds an offset with
-//// > seconds to the nearest minute. Offsets with seconds only occur
-//// > for dates before standardized time, so format those instants with
-//// > [`to_calendar`](#to_calendar) instead.
+//// > **Note**: A zone's offset can include seconds, mostly before the zone
+//// > adopted standard time (`"Africa/Monrovia"` kept one until 1972).
+//// > `gleam/time`'s `timestamp.to_calendar` and `timestamp.to_rfc3339`
+//// > round such an offset to the minute, and RFC 3339 cannot represent
+//// > it. Use [`to_calendar`](#to_calendar) for the wall-clock time.
 
 import gleam/option.{type Option}
 import gleam/time/calendar.{type Date, type TimeOfDay}
@@ -122,12 +124,17 @@ pub fn is_valid(time_zone: String) -> Bool
 /// The UTC offset of `time_zone` at `timestamp`. The sign follows
 /// `gleam/time`'s `calendar.local_offset`: positive east of UTC, so
 /// `Asia/Tokyo` is `duration.hours(9)` and `America/New_York` is
-/// negative. The offset can include seconds for dates before standardized
-/// time. It never has a fractional second.
+/// negative. The offset can include seconds, mostly for dates before the
+/// zone adopted standard time. It never has a fractional second.
 ///
 /// Returns an error if `time_zone` is invalid or `timestamp` is outside the
-/// range `Temporal` supports (`±8_640_000_000_000` seconds from the Unix
-/// epoch).
+/// range `Temporal` supports (8,640,000,000,000 seconds either side of the
+/// Unix epoch).
+///
+/// > **Note**: `gleam/time` 1.12's `timestamp.to_rfc3339` prints the wrong
+/// > hour for a negative offset that isn't a whole number of hours, such
+/// > as `"America/St_Johns"` (`-03:30` comes out as `-04:30`). The date
+/// > and time it prints are right; only the offset suffix is off.
 ///
 /// ## Examples
 ///
@@ -147,16 +154,17 @@ pub fn offset(
 ///
 /// Prefer this over combining [`offset`](#offset) with
 /// `timestamp.to_calendar`, which rounds an offset with seconds to the
-/// minute and so gives the wrong time for dates before standardized time.
+/// minute and so gives the wrong time where the offset has seconds.
 ///
 /// Returns an error if `time_zone` is invalid or `timestamp` is outside the
-/// range `Temporal` supports (`±8_640_000_000_000` seconds from the Unix
-/// epoch).
+/// range `Temporal` supports (8,640,000,000,000 seconds either side of the
+/// Unix epoch).
 ///
 /// ## Examples
 ///
 /// ```gleam
-/// assert time_zone.to_calendar(timestamp.from_unix_seconds(0), in: "Asia/Tokyo")
+/// let epoch = timestamp.from_unix_seconds(0)
+/// assert time_zone.to_calendar(epoch, in: "Asia/Tokyo")
 ///   == Ok(#(
 ///     calendar.Date(1970, calendar.January, 1),
 ///     calendar.TimeOfDay(9, 0, 0, 0),
@@ -176,8 +184,8 @@ pub fn to_calendar(
 /// Returns an error if `time_zone` is invalid, `date` or `time` isn't a real
 /// calendar date or time of day (February 30, day `0`, hour `24`, minute
 /// `60`, second `60`, or nanoseconds outside `0`–`999_999_999`), or the
-/// result is outside the range `Temporal` supports
-/// (`±8_640_000_000_000` seconds from the Unix epoch).
+/// result is outside the range `Temporal` supports (8,640,000,000,000
+/// seconds either side of the Unix epoch).
 ///
 /// ## Examples
 ///
@@ -189,8 +197,11 @@ pub fn to_calendar(
 ///     time: calendar.TimeOfDay(2, 30, 0, 0),
 ///     in: "America/New_York",
 ///   )
-/// // earlier -> 2026-03-08T06:30:00Z (01:30 EST)
-/// // later -> 2026-03-08T07:30:00Z (03:30 EDT)
+/// // 01:30 EST and 03:30 EDT
+/// assert timestamp.to_rfc3339(earlier, calendar.utc_offset)
+///   == "2026-03-08T06:30:00Z"
+/// assert timestamp.to_rfc3339(later, calendar.utc_offset)
+///   == "2026-03-08T07:30:00Z"
 /// ```
 ///
 @external(javascript, "./time_zone.ffi.mjs", "from_calendar")
@@ -234,7 +245,7 @@ pub fn to_timestamp(resolution: Resolution) -> Timestamp {
 /// can represent: fixed offsets, `"UTC"` and zones whose rules have ended,
 /// such as `Asia/Tokyo`. Returns an error if `time_zone` is invalid or
 /// `timestamp` is outside the range `Temporal` supports
-/// (`±8_640_000_000_000` seconds from the Unix epoch).
+/// (8,640,000,000,000 seconds either side of the Unix epoch).
 ///
 /// Equivalent to JavaScript's `Temporal.ZonedDateTime.getTimeZoneTransition`
 /// with direction `"next"`.
@@ -266,7 +277,7 @@ pub fn next_transition(
 /// Returns `Ok(None)` if the zone has no earlier transition that `Temporal`
 /// can represent, such as fixed offsets and `"UTC"`. Returns an error if
 /// `time_zone` is invalid or `timestamp` is outside the range `Temporal`
-/// supports (`±8_640_000_000_000` seconds from the Unix epoch).
+/// supports (8,640,000,000,000 seconds either side of the Unix epoch).
 ///
 /// Equivalent to JavaScript's `Temporal.ZonedDateTime.getTimeZoneTransition`
 /// with direction `"previous"`.

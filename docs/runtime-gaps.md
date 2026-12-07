@@ -7,25 +7,6 @@ The minimum runtime versions where gossamer's test suite passes are visible as
 badges on the [README](https://github.com/han-tyumi/gossamer#gossamer-). Older
 versions than those are considered unsupported.
 
-## Time zones
-
-These are not failures of one runtime to follow the spec; the host decides the
-answer.
-
-- **`time_zone.local`** — returns whatever time zone name the host reports,
-  which is not guaranteed canonical: an alias such as `"Asia/Calcutta"` or
-  `"EST5EDT"` may come back on one runtime where another returns the canonical
-  name. When the host reports an id the module does not accept (Node.js and Deno
-  report `"Etc/Unknown"` when the `TZ` environment variable is empty), `local`
-  returns `"UTC"`, the ECMA-402 fallback, so `time_zone.is_valid(local())`
-  always holds. Compare zones by their rules, not their names.
-- **`time_zone` rules** — the time zone database is the runtime's own, so a
-  zone's offsets and transitions can differ between Node.js, Deno, and Bun for
-  zones whose rules changed recently or are contested (for example
-  `Africa/Casablanca`, `Africa/El_Aaiun`, `America/Bogota`, and
-  `Europe/Dublin`). The functions return what the running runtime knows. Update
-  the runtime to get newer data.
-
 ## Bun
 
 - **`fetch_extra.response_type`** — returns `ResponseDefault` for responses
@@ -69,6 +50,25 @@ no upstream fix is expected and no divergence test tracks this.
   `abort_signal.any` and `abort_signal.on_abort`) exits with code 0 before it
   aborts. Deno stays alive until the signal fires. Hold a timer or other pending
   work while waiting.
+
+## Time zones
+
+Not a spec divergence: the host decides its own time zone name and each runtime
+bundles its own time zone database, so no upstream fix is expected.
+
+- **`time_zone.local`** — returns whatever time zone name the host reports,
+  which is not guaranteed canonical: an alias such as `"Asia/Calcutta"` or
+  `"EST5EDT"` may come back on one runtime where another returns the canonical
+  name. When the host reports a name the module does not accept (Node.js and
+  Deno report `"Etc/Unknown"` when the `TZ` environment variable is empty),
+  `local` returns `"UTC"`, so `time_zone.is_valid(local())` always holds.
+  Compare zones by their rules, not their names.
+- **`time_zone` rules** — a zone's offsets and transitions can differ between
+  runtimes, and between versions of one runtime, for zones whose rules changed
+  recently or are contested. Today Node.js differs from Deno and Bun for about a
+  dozen zones (for example `Africa/Casablanca`, `Africa/El_Aaiun`,
+  `America/Bogota`, and `Europe/Dublin`). The functions return what the running
+  runtime knows; newer runtime versions carry newer data.
 
 ## All three runtimes
 

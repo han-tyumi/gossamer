@@ -76,7 +76,36 @@ pub fn zone_case_is_ignored_test() {
   |> should.equal(Ok(duration.hours(9)))
 }
 
+pub fn alias_and_legacy_zone_offsets_test() {
+  let epoch = timestamp.from_unix_seconds(0)
+  time_zone.offset(epoch, in: "Asia/Calcutta")
+  |> should.equal(Ok(duration.minutes(330)))
+  time_zone.offset(epoch, in: "US/Pacific")
+  |> should.equal(Ok(duration.hours(-8)))
+  time_zone.offset(epoch, in: "Etc/GMT+5")
+  |> should.equal(Ok(duration.hours(-5)))
+  time_zone.offset(epoch, in: "EST5EDT")
+  |> should.equal(Ok(duration.hours(-5)))
+  time_zone.offset(epoch, in: "ASIA/TOKYO")
+  |> should.equal(Ok(duration.hours(9)))
+}
+
 // local
+
+@external(javascript, "./time_zone_test.ffi.mjs", "with_tz")
+fn with_tz(value: String, body: fn() -> a) -> a
+
+pub fn local_follows_the_host_zone_test() {
+  use <- with_tz("Asia/Tokyo")
+  assert time_zone.local() == "Asia/Tokyo"
+}
+
+pub fn local_falls_back_to_utc_test() {
+  // Node.js and Deno report "Etc/Unknown" for an empty TZ; Bun reports
+  // "UTC" itself.
+  use <- with_tz("")
+  assert time_zone.local() == "UTC"
+}
 
 pub fn local_is_valid_test() {
   assert time_zone.is_valid(time_zone.local()) == True
