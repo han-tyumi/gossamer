@@ -44,8 +44,7 @@ at its next major release.
 2. **A later argument is labelled with its role**, unless the function name
    already states the role or the arguments are interchangeable:
    `file.from_blob(blob, named:)` and
-   `url_pattern.matches(pattern, against:,
-   relative_to:)` are labelled;
+   `url_pattern.matches(pattern, against:, relative_to:)` are labelled;
    `time_extra.day_of_week(timestamp, offset)`,
    `string_extra.normalize_to(string, form)`, `float_extra.atan2(y, x)`, and a
    setter's value (`with_pull(builder, pull)`) are not.
@@ -56,14 +55,12 @@ at its next major release.
 
 This is the practice of the ecosystem's newer libraries (`gleam_time`,
 `gleam_otp`, `gleam_erlang`, `gleam_http`, `wisp`):
-`actor.call(subject,
-waiting:, sending:)`, `process.select(selector, for:)`,
+`actor.call(subject, waiting:, sending:)`, `process.select(selector, for:)`,
 `wisp.file_download(response, named:, from:)`,
 `timestamp.from_calendar(date:, time:, offset:)`. The older collection modules
 of `gleam_stdlib`, and the packages split out of it (`gleam_yielder`,
 `gleam_regexp`), often label the subject with a preposition
-(`fold(over list,
-...)`); gossamer does that only under Rule 1.
+(`list.fold(over list, …)`); gossamer does that only under Rule 1.
 
 ### Choosing the label
 
