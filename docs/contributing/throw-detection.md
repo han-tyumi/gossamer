@@ -51,7 +51,9 @@ unnecessarily than to leak an exception.
 
 A `Promise` in JS can reject. If the spec says the promise rejects on error:
 
-- Return `Promise(Result(a, ModuleError))` if it can reject with an error.
+- Return `Promise(Result(a, ModuleError))` if it can reject with distinguishable
+  errors, or `Promise(Result(a, Nil))` if there is one failure class (see
+  [Typed error variants](#typed-error-variants)).
 - Return `Promise(a)` only when the spec guarantees no rejection.
 
 Examples that reject: `fetch`, `response.text()`, `reader.read()`,
@@ -163,10 +165,12 @@ recording them in the sanctioned list above.
 ## Typed error variants
 
 Where the spec defines distinguishable, named failure modes a caller can act on
-(the `DOMException` families: `crypto`, `stream`, `encoding`, `web_socket`,
-`broadcast_channel`), `Result`-returning bindings declare per-binding (or
-per-domain) typed error types. Where there is a single failure class (invalid
-input — `url.parse`, `big_int.parse`, the `intl/*` builders and formatters,
+(`crypto`, `stream`, `encoding`, `web_socket`, `broadcast_channel`),
+`Result`-returning bindings declare per-binding (or per-domain) typed error
+types. Bindings that parallel an ecosystem function reuse its error type
+(`gleam/regexp.CompileError` in `regexp_extra.compile`, `gleam/fetch.FetchError`
+in `fetch_extra`). Where there is a single failure class (invalid input —
+`url.parse`, `big_int.parse`, the `intl/*` builders and formatters,
 `float_extra`), return `Result(_, Nil)`, matching the Gleam convention of `Nil`
 errors for functions that can fail in only one way. Promote a `Nil` error to a
 typed sum only when a second distinguishable failure mode appears.

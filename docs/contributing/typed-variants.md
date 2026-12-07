@@ -27,7 +27,7 @@ The ecosystem default is: **one function with all params required.** Variants
 exist when the variation has its own name.
 
 This applies to plain functions that return a value. When the result is an
-opaque configured object, the opaque builder wins instead; see the
+opaque configured object, the opaque builder usually wins instead; see the
 [decision tree](./builder-patterns.md#decision-tree).
 
 ## Ecosystem-observed variant patterns

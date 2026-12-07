@@ -98,10 +98,12 @@ worker) and even one argument is optional with a sensible default, the opaque
 builder wins: callers who want the default just don't call the setter. A single
 function would force them to spell out the default value at every call site.
 
-Plain functions that return a value follow [Typed variants](./typed-variants.md)
-instead: one function with all parameters required, as in
-`url.parse(url, relative_to: Option(String))` and
-`float_extra.to_fixed_string(x, digits)`.
+Plain functions that return a value usually follow
+[Typed variants](./typed-variants.md) instead: one function with all parameters
+required, as in `url.parse(url, relative_to: Option(String))` and
+`float_extra.to_fixed_string(x, digits)`. Even some opaque results use a plain
+function when every input is a required parameter, such as
+`regexp_extra.compile(pattern, with flags)`.
 
 `web_socket` has `protocols` (default `[]`) and `on_event` (often set, but
 distinct from the connection itself) — opaque builder lets you skip `protocols`

@@ -44,15 +44,15 @@ The variants mirror the JS spec's failure modes (`NotSupportedError`,
 `InvalidAccessError`, `OperationError`, etc.) as named Gleam variants, each type
 a closed set.
 
-Functions with a single failure class (invalid input, as in `url.parse`,
-`big_int.parse`, or the `intl` builders) return `Result(_, Nil)` instead,
-matching the Gleam convention for functions that can fail in only one way.
-
 This follows
 [`gleam/fetch.FetchError`](https://hexdocs.pm/gleam_fetch/gleam/fetch.html#FetchError)
 and aligns with the
 [Gleam conventions doc](https://gleam.run/documentation/conventions-patterns-and-anti-patterns/#design-descriptive-errors)
 on descriptive errors.
+
+Functions with a single failure class (invalid input, as in `url.parse`,
+`big_int.parse`, or the `intl` builders) return `Result(_, Nil)` instead,
+matching the Gleam convention for functions that can fail in only one way.
 
 ## Transit types for JS interop
 

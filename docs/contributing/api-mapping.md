@@ -28,17 +28,18 @@ catalog.
 Boolean properties always get the `is_` prefix. Non-boolean properties use the
 property name directly. Subject is always the first argument.
 
-## Mutable properties (getter + setter)
+## Mutating methods
 
-| JS pattern           | Gleam pattern                  | Example       |
-| -------------------- | ------------------------------ | ------------- |
-| `url.hostname` (get) | `url.hostname(url)`            | Direct name   |
-| `url.hostname = "x"` | `url.set_hostname(url, value)` | `set_` prefix |
+| JS pattern               | Gleam pattern                                  |
+| ------------------------ | ---------------------------------------------- |
+| `form.set(key, file)`    | `form_data_extra.set_file(form, key, file)`    |
+| `form.append(key, file)` | `form_data_extra.append_file(form, key, file)` |
 
 FFI bindings present pure-functional semantics on the Gleam side, even when the
-underlying JS object is mutable (`URL`, `Headers`, `FormData`, etc.). The FFI
-clones the JS object before mutating, returning the clone — matching
-`gleam_fetch/form_data`'s pattern.
+underlying JS object is mutable. The FFI clones the JS object before mutating
+and returns the clone, matching `gleam_fetch/form_data`'s pattern. Gleam records
+such as `File` use the same shape: `file.set_name(file, name)` returns the
+updated record.
 
 ## Instance methods
 
@@ -53,9 +54,11 @@ Use the Web API method name, `snake_cased`.
 
 Where the ecosystem module a binding parallels (`gleam_stdlib`, `gleam_time`,
 `gleam_http`, ...) already names the operation, use that name instead — still
-one name per operation, never both. `big_int` mirrors `gleam/int`: `parse`,
-`negate`, `absolute_value`, `power`, `compare`, and `bitwise_exclusive_or`
-rather than names derived from the JS operators and `BigInt` statics.
+one name per operation, never both, except in the transit modules (`map`, `set`,
+`json`), which keep the Web name because they exist to mirror the JS type.
+`big_int` mirrors `gleam/int`: `parse`, `negate`, `absolute_value`, `power`,
+`compare`, and `bitwise_exclusive_or` rather than names derived from the JS
+operators and `BigInt` statics.
 
 ## Static methods
 
@@ -148,16 +151,17 @@ Callback parameters are always last (for `use` syntax compatibility).
 
 ## Error handling
 
-| JS behavior                | Gleam return type                 | Example                                                              |
-| -------------------------- | --------------------------------- | -------------------------------------------------------------------- |
-| Returns value              | Direct return                     | `blob.size(blob) -> Int`                                             |
-| Returns nullable           | `Result(a, Nil)`                  | `abort_signal.reason(signal) -> Result(AbortReason, Nil)`            |
-| Can fail, or have no value | `Result(Option(a), E)`            | `reader.read(r) -> Promise(Result(Option(a), StreamLifecycleError))` |
-| Optional param / field     | `Option(a)`                       | `fn(Option(next))`, `Done(Option(a))`                                |
-| Throws (named modes)       | `Result(a, ModuleError)`          | `web_socket.build(b) -> Result(WebSocket, WebSocketError)`           |
-| Throws (one failure class) | `Result(a, Nil)`                  | `url.parse(url, relative_to:) -> Result(Uri, Nil)`                   |
-| Promise resolves (safe)    | `Promise(a)`                      | Can't reject by design                                               |
-| Promise can reject         | `Promise(Result(a, ModuleError))` | `subtle.derive_bits(…) -> Promise(Result(BitArray, CryptoError))`    |
+| JS behavior                 | Gleam return type                 | Example                                                              |
+| --------------------------- | --------------------------------- | -------------------------------------------------------------------- |
+| Returns value               | Direct return                     | `blob.size(blob) -> Int`                                             |
+| Returns nullable            | `Result(a, Nil)`                  | `abort_signal.reason(signal) -> Result(AbortReason, Nil)`            |
+| Can fail, or have no value  | `Promise(Result(Option(a), E))`   | `reader.read(r) -> Promise(Result(Option(a), StreamLifecycleError))` |
+| Optional param / field      | `Option(a)`                       | `fn(Option(next))`, `Done(Option(a))`                                |
+| Throws (named modes)        | `Result(a, ModuleError)`          | `web_socket.build(b) -> Result(WebSocket, WebSocketError)`           |
+| Throws (one failure class)  | `Result(a, Nil)`                  | `url.parse(url, relative_to:) -> Result(Uri, Nil)`                   |
+| Promise resolves (safe)     | `Promise(a)`                      | Can't reject by design                                               |
+| Promise can reject          | `Promise(Result(a, ModuleError))` | `subtle.derive_bits(…) -> Promise(Result(BitArray, CryptoError))`    |
+| Promise rejects (one class) | `Promise(Result(a, Nil))`         | `blob.text(blob) -> Promise(Result(String, Nil))`                    |
 
 Use a typed error when the spec defines distinguishable failure modes a caller
 can act on, and `Nil` when there is one failure class. See
