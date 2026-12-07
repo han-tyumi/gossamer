@@ -19,6 +19,7 @@ import {
   to_unix_seconds_and_nanoseconds,
 } from "$/gleam_time/gleam/time/timestamp.mjs";
 import { Result$Error, Result$Ok, Result$Ok$0 } from "$/prelude.mjs";
+import { mapOption } from "~/utils/option.ffi.ts";
 
 const NANOSECONDS_PER_SECOND = 1_000_000_000n;
 
@@ -154,3 +155,27 @@ export const from_calendar: typeof $timeZone.from_calendar = (
     return Result$Error(undefined);
   }
 };
+
+function transition(
+  timestamp: Timestamp$,
+  timeZone: string,
+  direction: "next" | "previous",
+) {
+  try {
+    const found = toZonedDateTime(timestamp, timeZone)
+      .getTimeZoneTransition(direction);
+    return Result$Ok(mapOption(found, (z) => toTimestamp(z.epochNanoseconds)));
+  } catch {
+    return Result$Error(undefined);
+  }
+}
+
+export const next_transition: typeof $timeZone.next_transition = (
+  timestamp,
+  timeZone,
+) => transition(timestamp, timeZone, "next");
+
+export const previous_transition: typeof $timeZone.previous_transition = (
+  timestamp,
+  timeZone,
+) => transition(timestamp, timeZone, "previous");

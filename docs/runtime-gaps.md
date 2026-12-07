@@ -20,10 +20,11 @@ answer.
   returns `"UTC"`, the ECMA-402 fallback, so `time_zone.is_valid(local())`
   always holds. Compare zones by their rules, not their names.
 - **`time_zone` rules** — the time zone database is the runtime's own, so a
-  zone's offsets can differ between Node.js, Deno, and Bun for zones whose rules
-  changed recently or are contested (for example `Africa/Casablanca`,
-  `Africa/El_Aaiun`, `America/Bogota`, and `Europe/Dublin`). The functions
-  return what the running runtime knows. Update the runtime to get newer data.
+  zone's offsets and transitions can differ between Node.js, Deno, and Bun for
+  zones whose rules changed recently or are contested (for example
+  `Africa/Casablanca`, `Africa/El_Aaiun`, `America/Bogota`, and
+  `Europe/Dublin`). The functions return what the running runtime knows. Update
+  the runtime to get newer data.
 
 ## Bun
 

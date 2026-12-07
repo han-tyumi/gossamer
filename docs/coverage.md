@@ -315,8 +315,9 @@ Not bound: `Intl.Locale.prototype.variants` (absent on Node).
 
 [`gossamer/time_zone`](./gossamer/time_zone.html) binds the time zone rules: UTC
 offsets, converting between an instant and a wall-clock date and time in a zone,
-and resolving wall-clock times that are ambiguous or skipped around a daylight
-saving change. No `Temporal` type is exposed. Instants, dates, and times stay in
+resolving wall-clock times that are ambiguous or skipped around a daylight
+saving change, and finding the moments a zone's offset changes (transitions). No
+`Temporal` type is exposed. Instants, dates, and times stay in
 [`gleam/time`](https://hexdocs.pm/gleam_time/) as data: `Temporal.Instant` is a
 `Timestamp`, and `Temporal.PlainDate`, `Temporal.PlainTime`, and
 `Temporal.PlainDateTime` are `Date`, `TimeOfDay`, and the pair of them.
