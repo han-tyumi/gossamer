@@ -146,8 +146,12 @@ ECMA-402 duration limit). The stdlib guards every deterministic input failure in
 its own FFI (`bit_array_to_string`, `percent_decode`, `parse_query`,
 `base64_decode`); gossamer follows suit.
 
-- Use `Result(T, ModuleError)` for synchronous throws.
-- Use `Promise(Result(T, ModuleError))` for rejectable Promises.
+- Use `Result(T, ModuleError)` for synchronous throws, and
+  `Promise(Result(T, ModuleError))` for rejectable Promises, when the spec
+  defines distinguishable, named failure modes (see
+  [Typed error variants](#typed-error-variants)).
+- Use `Result(T, Nil)` (or `Promise(Result(T, Nil))`) when there is one failure
+  class — invalid input, with nothing for the caller to distinguish.
 - Wrap at the FFI boundary using `toResult.fromThrows` or `toResult.fromPromise`
   in `src/utils/result.ffi.ts`.
 - Users opt out with `let assert Ok(_) = ...` when confident.
@@ -158,9 +162,17 @@ recording them in the sanctioned list above.
 
 ## Typed error variants
 
-`Result`-returning bindings declare per-binding (or per-domain) typed error
-types. `gossamer/crypto.CryptoError` is the canonical in-repo example, covering
-the Web Crypto family:
+Where the spec defines distinguishable, named failure modes a caller can act on
+(the `DOMException` families: `crypto`, `stream`, `encoding`, `web_socket`,
+`broadcast_channel`), `Result`-returning bindings declare per-binding (or
+per-domain) typed error types. Where there is a single failure class (invalid
+input — `url.parse`, `big_int.parse`, the `intl/*` builders and formatters,
+`float_extra`), return `Result(_, Nil)`, matching the Gleam convention of `Nil`
+errors for functions that can fail in only one way. Promote a `Nil` error to a
+typed sum only when a second distinguishable failure mode appears.
+
+`gossamer/crypto.CryptoError` is the canonical in-repo example of the typed
+form, covering the Web Crypto family:
 
 ```gleam
 pub type CryptoError {

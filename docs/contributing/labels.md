@@ -1,12 +1,21 @@
 # Labels
 
-Label every parameter on multi-arg functions. The function call is a sentence —
-labels are the grammatical connectors. The right label often falls out of
-parsing the function name: find the English preposition or conjunction that
-links the parameter to the action.
+On multi-arg functions the subject (first) argument is unlabelled; label the
+further arguments when a label makes the call read naturally. The function call
+is a sentence — labels are the grammatical connectors. The right label often
+falls out of parsing the function name: find the English preposition or
+conjunction that links the parameter to the action.
 
 ## When to skip labels
 
+- **The subject argument** of a multi-arg function: `slice(blob, from:, to:)`,
+  `url.parse(url, relative_to:)`. Functions with no subject and high arity
+  (`subtle.encrypt`) label every argument.
+- **Further arguments whose role the name already states, or that mirror a
+  positional ecosystem function:** `time_extra.day_of_week(timestamp, offset)`,
+  `string_extra.normalize_to(string, form)`, `float_extra.atan2(y, x)`,
+  `big_int.add(x, y)`. Label them when the role would otherwise be ambiguous
+  (several arguments of one type, ranges, base values).
 - **Any single-arg function.** The official ecosystem (`gleam_stdlib`,
   `gleam_http`, `gleam_javascript`, `gleam_fetch`) leaves single-arg parameters
   unlabelled, including noun getters. `string.length(string:)`,

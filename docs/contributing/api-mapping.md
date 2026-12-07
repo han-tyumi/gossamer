@@ -51,6 +51,12 @@ clones the JS object before mutating, returning the clone — matching
 Instance methods become module functions with the subject as the first argument.
 Use the Web API method name, `snake_cased`.
 
+Where the ecosystem module a binding parallels (`gleam_stdlib`, `gleam_time`,
+`gleam_http`, ...) already names the operation, use that name instead — still
+one name per operation, never both. `big_int` mirrors `gleam/int`: `parse`,
+`negate`, `absolute_value`, `power`, `compare`, and `bitwise_exclusive_or`
+rather than names derived from the JS operators and `BigInt` statics.
+
 ## Static methods
 
 | JS pattern             | Gleam pattern                          | Example                   |
@@ -99,18 +105,20 @@ replaced by the builder pattern. See [Builder patterns](./builder-patterns.md).
 
 ## Closed-set string parameters
 
-Well-defined sets of JavaScript string values become Gleam variant types in
-their own module (see [Module organization](./module-organization.md)).
+Well-defined sets of JavaScript string values become Gleam variant types. The
+type lives in its consumer module by default (`string_extra.NormalizationForm`,
+`fetch_extra.Mode`) and moves to its own module only under the split conditions
+in [Module organization](./module-organization.md).
 
 ```gleam
-pub type CompressionFormat {
-  Deflate
-  DeflateRaw
-  Gzip
-  Brotli
+pub type NormalizationForm {
+  Nfc
+  Nfd
+  Nfkc
+  Nfkd
 }
 
-compression.Gzip
+string_extra.normalize_to(string, string_extra.Nfc)
 ```
 
 Open-ended string values stay as `String`.
@@ -140,16 +148,20 @@ Callback parameters are always last (for `use` syntax compatibility).
 
 ## Error handling
 
-| JS behavior             | Gleam return type                 | Example                                             |
-| ----------------------- | --------------------------------- | --------------------------------------------------- |
-| Returns value           | Direct return                     | `url.hostname(url) -> String`                       |
-| Returns nullable        | `Result(a, Nil)`                  | `headers.get(h, name) -> Result(…)`                 |
-| Optional param / field  | `Option(a)`                       | `fn(Option(next))`, `Done(Option(a))`               |
-| Throws (input-driven)   | `Result(a, ModuleError)`          | `url.new(href) -> Result(Uri, UrlError)`            |
-| Promise resolves (safe) | `Promise(a)`                      | Can't reject by design                              |
-| Promise can reject      | `Promise(Result(a, ModuleError))` | `response.text(r) -> Promise(Result(_, BodyError))` |
+| JS behavior                | Gleam return type                 | Example                                                              |
+| -------------------------- | --------------------------------- | -------------------------------------------------------------------- |
+| Returns value              | Direct return                     | `blob.size(blob) -> Int`                                             |
+| Returns nullable           | `Result(a, Nil)`                  | `abort_signal.reason(signal) -> Result(AbortReason, Nil)`            |
+| Can fail, or have no value | `Result(Option(a), E)`            | `reader.read(r) -> Promise(Result(Option(a), StreamLifecycleError))` |
+| Optional param / field     | `Option(a)`                       | `fn(Option(next))`, `Done(Option(a))`                                |
+| Throws (named modes)       | `Result(a, ModuleError)`          | `web_socket.build(b) -> Result(WebSocket, WebSocketError)`           |
+| Throws (one failure class) | `Result(a, Nil)`                  | `url.parse(url, relative_to:) -> Result(Uri, Nil)`                   |
+| Promise resolves (safe)    | `Promise(a)`                      | Can't reject by design                                               |
+| Promise can reject         | `Promise(Result(a, ModuleError))` | `subtle.derive_bits(…) -> Promise(Result(BitArray, CryptoError))`    |
 
-Per-binding typed error variants. See [Throw detection](./throw-detection.md).
+Use a typed error when the spec defines distinguishable failure modes a caller
+can act on, and `Nil` when there is one failure class. See
+[Throw detection](./throw-detection.md#typed-error-variants).
 
 ## Gleam-friendly helpers (additive)
 

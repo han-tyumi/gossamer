@@ -25,6 +25,7 @@ record-builder precedent.
 
 ## Per-binding typed errors
 
+Where the platform reports distinct, named failure modes a caller can act on,
 `Result`-returning functions declare a typed error type specific to their
 domain. Pattern match concrete variants rather than inspecting a generic dynamic
 payload:
@@ -42,6 +43,10 @@ case result {
 The variants mirror the JS spec's failure modes (`NotSupportedError`,
 `InvalidAccessError`, `OperationError`, etc.) as named Gleam variants, each type
 a closed set.
+
+Functions with a single failure class (invalid input, as in `url.parse`,
+`big_int.parse`, or the `intl` builders) return `Result(_, Nil)` instead,
+matching the Gleam convention for functions that can fail in only one way.
 
 This follows
 [`gleam/fetch.FetchError`](https://hexdocs.pm/gleam_fetch/gleam/fetch.html#FetchError)
