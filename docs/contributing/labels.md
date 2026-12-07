@@ -2,7 +2,7 @@
 
 On multi-arg functions the subject (first) argument is unlabelled unless the
 function mirrors an ecosystem function that labels it (`gleam/yielder`'s
-`over`/`in`/`from`, `dict.get(from:)`); label further arguments when a label
+`over`/`in`/`from`, `dict.insert(into:)`); label further arguments when a label
 makes the call read naturally. The function call is a sentence — labels are the
 grammatical connectors. The right label often falls out of parsing the function
 name: find the English preposition or conjunction that links the parameter to
@@ -14,9 +14,9 @@ the action.
   an ecosystem function that labels it: `slice(blob, from:, to:, content_type:)`
   in `blob`, `url.parse(url, relative_to:)`. Where the ecosystem does label the
   subject, follow it: `async_yielder.find(in haystack, one_that:)` mirrors
-  `gleam/yielder.find`, and `map.get(from map, key key)` mirrors `dict.get`. The
-  `crypto/subtle` operations take several attributes and no subject, and label
-  them all: `subtle.encrypt(algorithm algorithm:, key key:, data data:)`.
+  `gleam/yielder.find`. The `crypto/subtle` operations take several attributes
+  and no subject, and label them all:
+  `subtle.encrypt(algorithm algorithm:, key key:, data data:)`.
 - **Further arguments whose role the name already states, or that mirror a
   positional ecosystem function:** `time_extra.day_of_week(timestamp, offset)`,
   `string_extra.normalize_to(string, form)`, `big_int.add(a, b)` and
