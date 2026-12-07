@@ -307,6 +307,26 @@ the per-category enumeration helpers `calendars`, `collations`, `currencies`,
 
 Not bound: `Intl.Locale.prototype.variants` (absent on Node).
 
+### Temporal
+
+| Name     | Module                                            |
+| -------- | ------------------------------------------------- |
+| Temporal | [`gossamer/time_zone`](./gossamer/time_zone.html) |
+
+[`gossamer/time_zone`](./gossamer/time_zone.html) binds the time zone rules: UTC
+offsets, converting between an instant and a wall-clock date and time in a zone,
+and resolving wall-clock times that are ambiguous or skipped around a daylight
+saving change. No `Temporal` type is exposed. Instants, dates, and times stay in
+[`gleam/time`](https://hexdocs.pm/gleam_time/) as data: `Temporal.Instant` is a
+`Timestamp`, and `Temporal.PlainDate`, `Temporal.PlainTime`, and
+`Temporal.PlainDateTime` are `Date`, `TimeOfDay`, and the pair of them.
+
+Not bound: the `Temporal` types themselves (`ZonedDateTime`, `Duration`,
+`PlainYearMonth`, `PlainMonthDay`, and the rest), non-ISO calendars, and
+calendar arithmetic and rounding.
+
+Temporal is available from Node.js 26.
+
 ### Delegated
 
 | Name    | Module                                                                                          |
@@ -318,26 +338,25 @@ Use the upstream bindings directly — gossamer doesn't wrap them.
 
 ## Out of Scope
 
-| Category                                                           | Reason                                                                                                              |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `throwIfAborted` and other throw-for-state-check APIs              | Gleam returns `Result`; pattern-match on the relevant predicate (`is_aborted`, `reason`, etc.) instead              |
-| DOM APIs (document, window, Element, etc.)                         | Browser-only                                                                                                        |
-| Event, EventTarget, CustomEvent                                    | Use a typed Gleam dispatcher; FFI for interop with JS-library targets                                               |
-| ErrorEvent, `on_error` / `on_message_error` handlers               | Gleam code uses `Result` instead of throwing; event handlers for JS throws don't fit                                |
-| MessageEvent                                                       | Receive handlers expose the payload directly; the event's metadata (origin, ports, source) doesn't apply here       |
-| PromiseRejectionEvent                                              | Not exposed as a global on Node or Bun                                                                              |
-| structuredClone                                                    | Gleam values are immutable; the "break shared references" primitive doesn't translate                               |
-| WebAssembly                                                        | Warrants its own package                                                                                            |
-| Temporal                                                           | Time is delegated to [`gleam/time`](https://hexdocs.pm/gleam_time/); binding it would raise the Node.js floor to 26 |
-| Web Locks (`navigator.locks`)                                      | Absent on Bun; revisit when cross-runtime                                                                           |
-| Proxy, Reflect                                                     | Metaprogramming, not expressible in Gleam's type system                                                             |
-| SharedArrayBuffer, Atomics                                         | Cross-thread shared memory; revisit when a concrete cross-runtime use case arrives                                  |
-| Generator, AsyncGenerator                                          | Iterator creation via protocol is sufficient                                                                        |
-| ServiceWorker, SharedWorker                                        | Browser-only with no cross-runtime equivalent                                                                       |
-| WeakMap, WeakSet, WeakRef, FinalizationRegistry                    | Revisit when a concrete use case arrives                                                                            |
-| Typed arrays beyond `Uint8Array` (`Int8Array`/`Float64Array`/etc.) | `Uint8Array` covers byte data via the `BitArray` bridge                                                             |
-| DataView                                                           | Bridge via `Uint8Array` for raw bytes                                                                               |
-| ReadableStreamBYOBReader, ReadableByteStreamController             | Default reader and controller cover the cross-runtime use cases                                                     |
+| Category                                                           | Reason                                                                                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `throwIfAborted` and other throw-for-state-check APIs              | Gleam returns `Result`; pattern-match on the relevant predicate (`is_aborted`, `reason`, etc.) instead        |
+| DOM APIs (document, window, Element, etc.)                         | Browser-only                                                                                                  |
+| Event, EventTarget, CustomEvent                                    | Use a typed Gleam dispatcher; FFI for interop with JS-library targets                                         |
+| ErrorEvent, `on_error` / `on_message_error` handlers               | Gleam code uses `Result` instead of throwing; event handlers for JS throws don't fit                          |
+| MessageEvent                                                       | Receive handlers expose the payload directly; the event's metadata (origin, ports, source) doesn't apply here |
+| PromiseRejectionEvent                                              | Not exposed as a global on Node or Bun                                                                        |
+| structuredClone                                                    | Gleam values are immutable; the "break shared references" primitive doesn't translate                         |
+| WebAssembly                                                        | Warrants its own package                                                                                      |
+| Web Locks (`navigator.locks`)                                      | Absent on Bun; revisit when cross-runtime                                                                     |
+| Proxy, Reflect                                                     | Metaprogramming, not expressible in Gleam's type system                                                       |
+| SharedArrayBuffer, Atomics                                         | Cross-thread shared memory; revisit when a concrete cross-runtime use case arrives                            |
+| Generator, AsyncGenerator                                          | Iterator creation via protocol is sufficient                                                                  |
+| ServiceWorker, SharedWorker                                        | Browser-only with no cross-runtime equivalent                                                                 |
+| WeakMap, WeakSet, WeakRef, FinalizationRegistry                    | Revisit when a concrete use case arrives                                                                      |
+| Typed arrays beyond `Uint8Array` (`Int8Array`/`Float64Array`/etc.) | `Uint8Array` covers byte data via the `BitArray` bridge                                                       |
+| DataView                                                           | Bridge via `Uint8Array` for raw bytes                                                                         |
+| ReadableStreamBYOBReader, ReadableByteStreamController             | Default reader and controller cover the cross-runtime use cases                                               |
 
 Several of these unbound APIs exist for JS-specific performance or memory
 characteristics — `WeakMap` / `WeakSet` / `WeakRef` / `FinalizationRegistry` let
