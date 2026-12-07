@@ -621,10 +621,12 @@ pub fn transition_out_of_range_test() {
 pub fn transition_range_edges_test() {
   let top = timestamp.from_unix_seconds(max_seconds)
   let bottom = timestamp.from_unix_seconds(-max_seconds)
-  list.each([top, bottom], fn(instant) {
-    time_zone.next_transition(instant, in: new_york) |> should.be_ok
-    time_zone.previous_transition(instant, in: new_york) |> should.be_ok
-  })
+  // Nothing later can be represented, and nothing precedes a zone's first
+  // transition.
+  assert time_zone.next_transition(top, in: new_york) == Ok(None)
+  assert time_zone.previous_transition(bottom, in: new_york) == Ok(None)
+  time_zone.previous_transition(top, in: new_york) |> should.be_ok
+  time_zone.next_transition(bottom, in: new_york) |> should.be_ok
 }
 
 pub fn transition_after_skipped_earlier_test() {

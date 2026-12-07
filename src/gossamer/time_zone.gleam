@@ -275,7 +275,8 @@ pub fn next_transition(
 /// the new offset.
 ///
 /// Returns `Ok(None)` if the zone has no earlier transition that `Temporal`
-/// can represent, such as fixed offsets and `"UTC"`. Returns an error if
+/// can represent: fixed offsets, `"UTC"` and any instant before the zone's
+/// first transition. Returns an error if
 /// `time_zone` is invalid or `timestamp` is outside the range `Temporal`
 /// supports (8,640,000,000,000 seconds either side of the Unix epoch).
 ///
