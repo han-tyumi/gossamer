@@ -65,10 +65,12 @@ bundles its own time zone database, so no upstream fix is expected.
   Compare zones by their rules, not their names.
 - **`time_zone` rules** — a zone's offsets can differ between runtimes, and
   between versions of one runtime, for zones whose rules changed recently or are
-  contested. Today Node.js differs from Deno and Bun for about a dozen zones
-  (for example `Africa/Casablanca`, `Africa/El_Aaiun`, `America/Bogota`, and
-  `Europe/Dublin`). The functions return what the running runtime knows; newer
-  runtime versions carry newer data.
+  contested. Today the runtimes disagree for about a dozen zones: Node.js
+  carries newer data than Deno and Bun for some (for example
+  `America/Vancouver`, `America/Edmonton`, `America/Winnipeg`, and
+  `Africa/Casablanca`), and Deno differs from the other two for a few (for
+  example `Europe/Chisinau`). The functions return what the running runtime
+  knows; newer runtime versions carry newer data.
 
 ## All three runtimes
 
