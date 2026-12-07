@@ -13,8 +13,8 @@ explicitly out of scope.
   domain; gossamer fills the spec gaps (Fetch-spec init dict, `AbortSignal`,
   streams, `SubtleCrypto`, `EventTarget`, `WebSocket`, etc.).
 - **No unsafe variants.** Throwing JS APIs are wrapped in `Result` at the FFI
-  boundary with per-binding typed error sums. See
-  [Throw detection](./docs/contributing/throw-detection.md).
+  boundary, with a typed error sum where the failure modes are distinguishable.
+  See [Throw detection](./docs/contributing/throw-detection.md).
 - **Runtime divergence ≠ Result.** Cross-runtime gaps follow a separate
   panic-dominant policy. See
   [Handling runtime divergence](./CONTRIBUTING.md#handling-runtime-divergence).
