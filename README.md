@@ -7,7 +7,7 @@ Cross-runtime JavaScript API bindings for [Gleam](https://gleam.run/).
 
 <!-- floors-badges:start -->
 
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D%2024.7.0-339933?logo=nodedotjs&logoColor=fff)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D%2026.0.0-339933?logo=nodedotjs&logoColor=fff)](https://nodejs.org/)
 [![Deno](https://img.shields.io/badge/Deno-%3E%3D%202.8.2-70ffaf?logo=deno&logoColor=fff)](https://deno.com/)
 [![Bun](https://img.shields.io/badge/Bun-%3E%3D%201.4.0-fbf0df?logo=bun&logoColor=fff)](https://bun.sh/)
 
@@ -40,9 +40,10 @@ gossamer fills the rest: `AbortSignal`, `Blob` / `File`, the Streams API,
 `SubtleCrypto`, `WebSocket`, `Worker` / `MessageChannel` / `BroadcastChannel`,
 `Intl` formatters, `TextDecoder` / `TextDecoderStream` / `TextEncoderStream`,
 `CompressionStream` / `DecompressionStream`, `URLPattern`, `BigInt`,
-`Performance` / `PerformanceObserver`, plus per-module extras (`fetch_extra`,
-`form_data_extra`, `time_extra`, `string_extra`, `regexp_extra`, `symbol_extra`,
-`int_extra`, `float_extra`). See the
+`Performance` / `PerformanceObserver`, time zone rules from `Temporal`
+(`time_zone`), plus per-module extras (`fetch_extra`, `form_data_extra`,
+`time_extra`, `string_extra`, `regexp_extra`, `symbol_extra`, `int_extra`,
+`float_extra`). See the
 [coverage page](https://hexdocs.pm/gossamer/coverage.html) for the full list.
 
 Per-binding docs flag cross-runtime gaps where a runtime departs from spec.
