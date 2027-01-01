@@ -1,54 +1,105 @@
 # Labels
 
-Label every parameter on multi-arg functions. The function call is a sentence —
-labels are the grammatical connectors. The right label often falls out of
-parsing the function name: find the English preposition or conjunction that
-links the parameter to the action.
+Two rules decide every label. Both are mechanical, so a signature can be checked
+against them without judgment about how a call "reads".
 
-## When to skip labels
+## Rule 1: counterparts copy their counterpart
 
-- **Any single-arg function.** The official ecosystem (`gleam_stdlib`,
-  `gleam_http`, `gleam_javascript`, `gleam_fetch`) leaves single-arg parameters
-  unlabelled, including noun getters. `string.length(string:)`,
-  `request.path_segments(request:)`, `symbol.description(symbol:)`. Match the
-  dominant ecosystem pattern.
-- **Verbs where the sentence is complete:** `clone(request)`, `reverse(array)`,
-  `close(stream)`.
-- **Predicates:** `is_locked(stream)`, `is_aborted(signal)`.
-- **Constructors and static methods:** `resolve(value)`, `new(url)`.
-- **Record-field setters** (record-builder shape): positional, no labels.
-  `set_host(req: Request(body), host: String)` mirrors `gleam_http`.
+A function that has the same name as a function in the ecosystem module its
+module parallels copies that function's signature exactly, labels included.
+Someone moving between `yielder.fold` and `async_yielder.fold`, or `int.power`
+and `big_int.power`, finds the same call.
 
-## Label patterns for multi-arg functions
+| gossamer module | Parallels                                                           |
+| --------------- | ------------------------------------------------------------------- |
+| `async_yielder` | `gleam/yielder`                                                     |
+| `big_int`       | `gleam/int`                                                         |
+| `<name>_extra`  | the `<name>` module it extends (`gleam/regexp`, `gleam/float`, ...) |
 
-| Pattern                         | Label                    | Example                                                          |
-| ------------------------------- | ------------------------ | ---------------------------------------------------------------- |
-| Idiomatic noun                  | varies                   | `reason(for signal:)`                                            |
-| Collection append               | `to`                     | `append(to headers:, name name:, value value:)`                  |
-| Collection get / delete         | `from`                   | `get(from headers:, name name:)`                                 |
-| Collection has / set            | `in`                     | `has(in headers:, name name:)`                                   |
-| Transform callback              | `with`                   | `map(over array:, with callback:)`                               |
-| Sort / compare callback         | `by`                     | `sort(array:, by compare:)`                                      |
-| Filter predicate                | `keeping`                | `filter(in array:, keeping predicate:)`                          |
-| All / any test                  | `satisfying`             | `every(in array:, satisfying predicate:)`                        |
-| Find predicate                  | `one_that`               | `find(in array:, one_that predicate:)`                           |
-| Continuation callback           | `apply`                  | `promise.then(promise:, apply onfulfilled:)`                     |
-| Fold / reduce                   | `over` / `from` / `with` | `reduce(over array:, from initial:, with callback:)`             |
-| Range start / end               | `from` / `to`            | `slice(blob:, from start:, to end:)`                             |
-| Upper bound (when `to` is used) | `up_to`                  | `copy_within_range(array:, to target:, from start:, up_to end:)` |
-| Positional index                | `at_index`               | `with(array:, at_index index:, value value:)`                    |
-| Base URL                        | `relative_to`            | `url_pattern.parse(pattern:, relative_to base:)`                 |
-| Pattern matching                | `against`                | `url_pattern.matches(pattern:, against input:)`                  |
-| File / exception name           | `named`                  | `file.from_strings(parts:, named name:)`                         |
-| Assertion condition             | `that`                   | `console.log_if_false(that condition:, log data:)`               |
-| Assertion data                  | `log`                    | `console.log_if_false(that condition:, log data:)`               |
-| High-arity attributes           | self-labels              | `encrypt(algorithm algorithm:, key key:, data data:)`            |
+```gleam
+// gleam/yielder
+pub fn fold(
+  over yielder: Yielder(e),
+  from initial: acc,
+  with f: fn(acc, e) -> acc,
+) -> acc
 
-Event handlers, stream lifecycle callbacks, and timer callbacks take no label —
-they are passed positionally, named for the role they fill (`handler`, `pull`,
-`callback`). Tier-1 libraries (`mist`, `lustre`) pass handlers and effects this
-way, so a generic `run`/`with` label on a lone handler adds nothing. See
+// gossamer/async_yielder
+pub fn fold(
+  over yielder: AsyncYielder(a),
+  from initial: acc,
+  with fun: fn(acc, a) -> acc,
+) -> Promise(acc)
+```
+
+A variant of a counterpart follows it too: `async_yielder.fold_async` keeps
+`fold`'s labels. If the ecosystem function changes its labels, gossamer follows
+at its next major release.
+
+## Rule 2: everything else
+
+1. **The subject (first) argument is never labelled.** It is usually piped, so a
+   label on it is rarely written: `blob.slice(blob, from:, to:, content_type:)`,
+   `url.parse(url, relative_to:)`.
+2. **A later argument is labelled with its role**, unless the function name
+   already states the role or the arguments are interchangeable:
+   `file.from_blob(blob, named:)` and
+   `url_pattern.matches(pattern, against:, relative_to:)` are labelled;
+   `time_extra.day_of_week(timestamp, offset)`,
+   `string_extra.normalize_to(string, form)`, `float_extra.atan2(y, x)`, and a
+   setter's value (`with_pull(builder, pull)`) are not.
+3. **A function with no subject and several arguments labels all of them** with
+   their own names: `subtle.encrypt(algorithm:, key:, data:)`.
+4. **Single-argument functions take no label.**
+5. **Once one argument is labelled, every argument after it is labelled.**
+
+This is the practice of the ecosystem's newer libraries (`gleam_time`,
+`gleam_otp`, `gleam_erlang`, `gleam_http`, `wisp`):
+`actor.call(subject, waiting:, sending:)`, `process.select(selector, for:)`,
+`wisp.file_download(response, named:, from:)`,
+`timestamp.from_calendar(date:, time:, offset:)`. The older collection modules
+of `gleam_stdlib`, and the packages split out of it (`gleam_yielder`,
+`gleam_regexp`), often label the subject with a preposition
+(`list.fold(over list, …)`); gossamer does that only under Rule 1.
+
+### Choosing the label
+
+Prefer the preposition or participle that links the argument to the action; fall
+back to the argument's own name when none reads naturally.
+
+| Role                  | Label         | Example                                                           |
+| --------------------- | ------------- | ----------------------------------------------------------------- |
+| Range start / end     | `from` / `to` | `blob.slice(blob, from start:, to end:, content_type:)`           |
+| Positional index      | `at_index`    | `segmenter.containing(segmenter, in input:, at_index index:)`     |
+| Base URL              | `relative_to` | `url_pattern.parse(pattern, relative_to base:, ignore_case:)`     |
+| Pattern matching      | `against`     | `url_pattern.matches(pattern, against input:, relative_to base:)` |
+| Name                  | `named`       | `file.from_blob(blob, named name:)`                               |
+| Own name (no subject) | self-label    | `subtle.encrypt(algorithm algorithm:, key key:, data data:)`      |
+
+Labels that reach gossamer through Rule 1 (`over`, `with`, `keeping`,
+`satisfying`, `one_that`, `up_to`, `by`) are the ecosystem module's choice and
+are not a vocabulary for new functions.
+
+### Callbacks
+
+Callbacks follow Rule 2 like any other argument. A callback that is the only
+thing a function takes besides its subject, and that the function name already
+names, takes no label: `web_socket.with_on_event(builder, handler)`,
+`readable_stream.with_pull(builder, pull)`,
+`performance_observer.observe(entry_kinds, handler)`. The ecosystem does the
+same (`actor.on_message(builder, handler)`, `wisp.require_json(request, next)`,
+`promise.map(promise, fun)`), and labels a callback when other labelled
+arguments precede it (`wisp.serve_static(request, under:, from:, next:)`). See
 [Event-handler setters](./builder-patterns.md).
+
+## Known deviations
+
+A few functions label their subject without an ecosystem counterpart
+(`map.get(from map, key key)`, `set.has(in values, value value)`, the stream
+controllers' `enqueue(in controller, chunk chunk)`, and others). Removing a
+label is a breaking change, so they stay until the next major release; see
+[#29](https://github.com/han-tyumi/gossamer/issues/29). Don't use them as
+precedent.
 
 ## Definition readability
 

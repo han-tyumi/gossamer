@@ -134,8 +134,10 @@ the public Gleam API stays clean and divergence is diagnosable rather than
 silent.
 
 Spec-defined throws on **all** runtimes are a different concern — those are
-wrapped in `Result(_, ModuleError)` at the binding. This section covers the
-cross-runtime case where the spec works on most runtimes but not all.
+wrapped in `Result` at the binding (typed or `Nil`; see
+[Throw detection](./docs/contributing/throw-detection.md#typed-error-variants)).
+This section covers the cross-runtime case where the spec works on most runtimes
+but not all.
 
 ### Decision tree
 
