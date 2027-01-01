@@ -9,9 +9,9 @@ versions than those are considered unsupported.
 
 ## Bun
 
-- **`fetch_extra.response_type`** — returns `ResponseDefault` for responses
-  fetched from synthetic sources (e.g. a fetched `data:` URL) where the Fetch
-  spec, Node, and Deno return `ResponseBasic`.
+- **`fetch_extra.response_type`** — before Bun 1.5, returns `ResponseDefault`
+  for responses fetched from synthetic sources (e.g. a fetched `data:` URL)
+  where the Fetch spec, Node, and Deno return `ResponseBasic`.
 - **`plural_rules.resolved_options`** — its `locale` field keeps full input tags
   like `"en-US"`. Node and Deno normalize the same input to `"en"`. Other Intl
   formatters (`number_format`, etc.) keep `"en-US"` across all three.
@@ -20,6 +20,9 @@ versions than those are considered unsupported.
   segment that every other runtime/OS pairing emits before `YearName` (Bun's
   JavaScriptCore links the system ICU on macOS and bundles its own on Linux).
   Option sets that include a month or day emit `RelatedYear` everywhere.
+- **`date_time_format.with_year`** — from Bun 1.5, outside macOS, some locales
+  including `en-US` can write a `TwoDigit` year as `’25` when it stands alone or
+  beside a short or narrow month name, where Node and Deno write `25`.
 - **`date_time_format.format_range`** — uses regular U+0020 spaces around the en
   dash. Node and Deno use thin (U+2009) spaces. Assert via substring rather than
   strict equality if you compare formatted output across runtimes.

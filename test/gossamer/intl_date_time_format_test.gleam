@@ -4,6 +4,7 @@ import gleam/result
 import gleam/string
 import gleam/time/timestamp.{type Timestamp}
 import gleeunit/should
+import gossamer
 import gossamer/intl
 import gossamer/intl/date_time_format
 import runtime
@@ -73,7 +74,18 @@ pub fn format_year_two_digit_test() {
     utc_format()
     |> date_time_format.with_year(date_time_format.TwoDigit)
     |> date_time_format.build
-  date_time_format.format(fmt, fixed()) |> should.equal(Ok("25"))
+  // Bun 1.5 formats this with an apostrophe where it bundles its own ICU,
+  // which is everywhere but macOS.
+  let expected = case
+    runtime.current(),
+    runtime.is_macos(),
+    gossamer.user_agent()
+  {
+    runtime.Bun, False, "Bun/1.4." <> _ -> "25"
+    runtime.Bun, False, _ -> "’25"
+    _, _, _ -> "25"
+  }
+  date_time_format.format(fmt, fixed()) |> should.equal(Ok(expected))
 }
 
 pub fn format_month_numeric_test() {

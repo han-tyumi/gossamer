@@ -7,11 +7,11 @@ import gleam/http/request
 import gleam/http/response.{type Response}
 import gleam/javascript/promise.{type Promise}
 import gleeunit/should
+import gossamer
 import gossamer/abort_signal.{type AbortSignal}
 import gossamer/fetch_extra
 import gossamer/stream/readable_stream
 import gossamer/stream/readable_stream/default_controller
-import runtime
 
 @external(javascript, "./fetch_extra_test.ffi.mjs", "make_test_response")
 fn make_test_response() -> Promise(Response(FetchBody))
@@ -168,19 +168,14 @@ pub fn is_response_redirected_test() {
 }
 
 pub fn response_type_test() {
-  use <- runtime.skip_on(runtime.Bun)
+  // Bun 1.4 reports `type: "default"` for synthetic data-URL responses where
+  // the Fetch spec says `"basic"`.
+  let expected = case gossamer.user_agent() {
+    "Bun/1.4." <> _ -> fetch_extra.ResponseDefault
+    _ -> fetch_extra.ResponseBasic
+  }
   use response <- promise.await(make_test_response())
-  fetch_extra.response_type(response) |> should.equal(fetch_extra.ResponseBasic)
-  promise.resolve(Nil)
-}
-
-/// Bun reports `type: "default"` for synthetic data-URL responses where
-/// the Fetch spec (and Deno and Node) say `"basic"`.
-pub fn response_type_bun_divergence_test() {
-  use <- runtime.only_on(runtime.Bun)
-  use response <- promise.await(make_test_response())
-  fetch_extra.response_type(response)
-  |> should.equal(fetch_extra.ResponseDefault)
+  fetch_extra.response_type(response) |> should.equal(expected)
   promise.resolve(Nil)
 }
 
