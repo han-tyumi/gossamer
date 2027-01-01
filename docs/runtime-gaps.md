@@ -9,9 +9,9 @@ versions than those are considered unsupported.
 
 ## Bun
 
-- **`fetch_extra.response_type`** — returns `ResponseDefault` for responses
-  fetched from synthetic sources (e.g. a fetched `data:` URL) where the Fetch
-  spec, Node, and Deno return `ResponseBasic`.
+- **`fetch_extra.response_type`** — before Bun 1.5, returns `ResponseDefault`
+  for responses fetched from synthetic sources (e.g. a fetched `data:` URL)
+  where the Fetch spec, Node, and Deno return `ResponseBasic`.
 - **`plural_rules.resolved_options`** — its `locale` field keeps full input tags
   like `"en-US"`. Node and Deno normalize the same input to `"en"`. Other Intl
   formatters (`number_format`, etc.) keep `"en-US"` across all three.
