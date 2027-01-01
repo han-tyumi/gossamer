@@ -22,7 +22,7 @@ versions than those are considered unsupported.
   Option sets that include a month or day emit `RelatedYear` everywhere.
 - **`date_time_format.with_year`** — from Bun 1.5, outside macOS, some locales
   including `en-US` write a `TwoDigit` year as `’25` when it stands alone or
-  beside a named month, where Node and Deno write `25`.
+  beside a short or narrow month name, where Node and Deno write `25`.
 - **`date_time_format.format_range`** — uses regular U+0020 spaces around the en
   dash. Node and Deno use thin (U+2009) spaces. Assert via substring rather than
   strict equality if you compare formatted output across runtimes.
