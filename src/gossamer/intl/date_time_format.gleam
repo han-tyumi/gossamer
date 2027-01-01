@@ -299,7 +299,9 @@ pub fn with_era(builder: Builder, era: LabelStyle) -> Builder {
   Builder(..builder, era: Some(era))
 }
 
-/// Sets the format of the year component.
+/// Sets the format of the year component. On Bun 1.5 and later outside
+/// macOS, some locales including `en-US` write a `TwoDigit` year as `’25`
+/// when it stands alone or beside a named month.
 ///
 pub fn with_year(builder: Builder, year: NumericWidth) -> Builder {
   Builder(..builder, year: Some(year))
