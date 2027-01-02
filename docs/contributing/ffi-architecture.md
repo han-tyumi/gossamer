@@ -109,10 +109,10 @@ in `src/utils/iteration.ffi.ts`.
 
 `src/utils/` contains helpers for Gleam/JavaScript type conversions:
 
-- `option.ts` — Convert nullish values to Gleam `Option`.
-- `result.ts` — Convert `try` / `catch` to Gleam `Result`.
-- `dict.ts` — `Dict` to JS object conversions.
-- `list.ts` — `List` / `Array` conversions (`fromArray`, `fromArrayMapped`,
+- `option.ffi.ts` — Convert nullish values to Gleam `Option`.
+- `result.ffi.ts` — Convert `try` / `catch` to Gleam `Result`.
+- `dict.ffi.ts` — `Dict` to JS object conversions.
+- `list.ffi.ts` — `List` / `Array` conversions (`fromArray`, `fromArrayMapped`,
   `toArray`).
 
 ## Module layout

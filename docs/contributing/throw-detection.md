@@ -13,8 +13,9 @@ covers cases where one runtime fails to implement the spec.
 
 ## Why this is hard
 
-- WebIDL `undefined append(ByteString name, ByteString value)` tells you nothing
-  about throws — `headers.append` throws `TypeError` on invalid bytes.
+- WebIDL `undefined postMessage(any message)` tells you nothing about throws —
+  `BroadcastChannel.postMessage` throws `DataCloneError` on values that can't be
+  cloned.
 - TypeScript `lib.dom.d.ts` rarely marks throws explicitly.
 - Happy-path usage never triggers the throw, so tests alone won't catch it.
 
@@ -54,7 +55,7 @@ A `Promise` in JS can reject. If the spec says the promise rejects on error:
 - Return `Promise(Result(a, ModuleError))` if it can reject with an error.
 - Return `Promise(a)` only when the spec guarantees no rejection.
 
-Examples that reject: `fetch`, `response.text()`, `reader.read()`,
+Examples that reject: `fetch`, `fetch.read_text_body()`, `reader.read()`,
 `reader.closed`, `writable_stream.close()`, `readable_stream.pipe_to()`.
 
 ## Over-wrapping is also wrong
@@ -82,9 +83,9 @@ When auditing a module:
 Pattern for a throw-path test on a wrapped binding:
 
 ```gleam
-pub fn from_string_invalid_test() {
-  let assert Error(_) = big_int.from_string("not a number")
-  let assert Error(_) = big_int.from_string("1.5")
+pub fn parse_invalid_test() {
+  let assert Error(_) = big_int.parse("not a number")
+  let assert Error(_) = big_int.parse("1.5")
 }
 ```
 

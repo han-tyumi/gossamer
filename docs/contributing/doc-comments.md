@@ -34,9 +34,9 @@ official Gleam conventions doc's
 > readers benefit from comments that explain the why and the how, not just the
 > what.
 
-Even when the name is fully self-describing (`is_body_used(response) -> Bool`),
-a one-sentence doc improves discoverability via `gleam docs` HTML output and
-gives the maintainer a place to add nuance later without API churn.
+Even when the name is fully self-describing (`is_aborted(signal) -> Bool`), a
+one-sentence doc improves discoverability via `gleam docs` HTML output and gives
+the maintainer a place to add nuance later without API churn.
 
 Stronger rules layered on top of "always at least one sentence":
 
@@ -57,9 +57,9 @@ Stronger rules layered on top of "always at least one sentence":
 
 - **Opening verb, present tense** for functions: "Creates", "Returns", "Checks",
   "Determines". Imperative voice dominates `gleam_stdlib` and `lustre`.
-- **Noun-phrase openers for getters and types**: "The HTTP status of the
-  response.", "A JavaScript `Map`.", "The final URL after redirects." Both forms
-  are valid; pick whichever reads naturally for the binding.
+- **Noun-phrase openers for getters and types**: "The MIME type of the `Blob`.",
+  "A JavaScript `Map`.", "The final URL after redirects." Both forms are valid;
+  pick whichever reads naturally for the binding.
 - **Terse and declarative** — 1-2 sentences is the sweet spot for function docs.
   Longer narrative belongs on type docs and module docs (`////`), where framing
   helps; avoid it on individual functions.
@@ -74,16 +74,16 @@ Stronger rules layered on top of "always at least one sentence":
 Backticks mark Gleam tokens the reader would type or compare on, not English
 names that happen to contain digits.
 
-- **Type and identifier references:** `` `Result` ``, `` `HttpStatus` ``,
-  `` `http_status.Other(code)` ``, `` `Response` ``.
-- **Parameter names referenced in prose:** `` `url` ``, `` `init` ``,
+- **Type and identifier references:** `` `Result` ``, `` `Kind` ``,
+  `` `performance_entry.OtherKind(name)` ``, `` `Blob` ``.
+- **Parameter names referenced in prose:** `` `url` ``, `` `reason` ``,
   `` `chunk` ``.
 - **Valid Gleam literals** — `Int`, `Float`, `String`, hex, `Bool`: `` `200` ``,
   `` `65_536` ``, `` `0xFF` ``, `` `-1.0` ``, `` `"click"` ``, `` `True` ``. Use
   Gleam's underscore-separator form for large integers (`` `4_294_967_295` ``,
   not `4294967295`).
 - **JavaScript identifiers** when documenting wrapped behavior:
-  `` `Promise.all` ``, `` `Symbol.for` ``, `` `element.setAttribute()` ``.
+  `` `Promise.all` ``, `` `Symbol.for` ``, `` `AbortSignal.any` ``.
 
 Do **not** backtick standards/encoding names (`UTF-8`, `ISO 8601`, `IEEE 754`,
 `RFC 7517`), units (`bytes`, `seconds`), compound descriptors (`32-bit`,
@@ -116,17 +116,18 @@ Inline, not a separate section. Idioms:
 
 - Paraphrasing a specific `Error` variant as a value:
 
-      Returns `Error(InvalidUrl)` if `url` isn't an absolute URL.
+      Returns `Error(InvalidCloseCode(code))` if `code` is outside `1000` or
+      the range `3000`–`4999`.
 
 - Multiple conditions chain with "or":
 
-      Returns an error if `url` isn't a valid URL or `status` isn't a
-      redirect status (3xx).
+      Returns an error if `code` isn't a valid close code or `reason` exceeds
+      `123` bytes.
 
 - For `Result(_, Nil)` / `Option(_)` (missing-value), describe what's missing:
 
-      The response body as a `ReadableStream`. Returns an error if the
-      response has no body.
+      The reason the signal was aborted with. Returns an error if the signal
+      hasn't been aborted.
 
 ## Examples
 
@@ -186,16 +187,15 @@ useful for the reader's intent.
 Just the name in backticks. Use when the reference is a mention, not a "go look
 at" pointer:
 
-    /// The HTTP status of the response. Well-known codes return a
-    /// matching `HttpStatus` variant; other codes return
-    /// `http_status.Other(code)`.
+    /// The kind of the entry. Recognized kinds return a matching `Kind`
+    /// variant; other kinds return `performance_entry.OtherKind(name)`.
 
 ### Same-module anchor links
 
 Use when prose says "see X" or "use X to do Y" and the target is in the same
 module:
 
-    /// Use [`build`](#build) to realize the builder into a `Response`.
+    /// Use [`build`](#build) to realize the builder into a `UrlPattern`.
 
 **Anchor case follows the identifier case:**
 
@@ -203,8 +203,9 @@ module:
 - Type: ``[`Builder`](#Builder)``, ``[`ReadyState`](#ReadyState)``.
 - Variant: ``[`Connecting`](#Connecting)``.
 
-For functions ending in `_` to dodge a reserved word (`type_`, `for_`), the
-anchor includes the underscore: ``[`type_`](#type_)``.
+For functions ending in `_` to dodge a reserved word (such as
+`lustre/attribute.type_`), the anchor includes the underscore:
+``[`type_`](#type_)``.
 
 ### Cross-module anchor links
 
@@ -212,7 +213,7 @@ Use when the reference is in a sibling module. Format the link text as
 `module.name` (qualified) for clarity, and the URL as the relative HTML path:
 
     /// Use [`reader.read`](./reader.html#read) to pull the next chunk.
-    /// See [`http.Method`](../http.html#Method) for the canonical type.
+    /// See [`encoding.DecoderError`](../encoding.html#DecoderError) for the errors.
 
 Identifiers in link text get backticks; plain English words don't.
 
@@ -255,11 +256,11 @@ link.
 
 **Format** — for Web Platform APIs:
 
-    /// See [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) on MDN.
+    /// See [Blob](https://developer.mozilla.org/en-US/docs/Web/API/Blob) on MDN.
 
 For ECMAScript built-ins:
 
-    /// See [`Symbol`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol) on MDN.
+    /// See [`BigInt`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt) on MDN.
 
 Spec links are appropriate when the function documents spec-specific behavior:
 
@@ -305,13 +306,12 @@ body. Multi-line callouts continue with `>` on each line.
 
 The anchor type carries the bulk of the conceptual framing for the binding:
 
-    /// A JavaScript `Response` returned by `fetch_extra.send` or
-    /// constructed via `from_*` and `set_*`.
+    /// A JavaScript `Blob`, created with `new` or a `from_*` constructor.
     ///
-    /// See [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) on MDN.
+    /// See [Blob](https://developer.mozilla.org/en-US/docs/Web/API/Blob) on MDN.
     ///
-    @external(javascript, "./response.type.ts", "Response$")
-    pub type Response
+    @external(javascript, "./blob.type.ts", "Blob$")
+    pub type Blob
 
 - **One-sentence conceptual opener**, often "A JavaScript `X`...".
 - **Blank `///` line, then the MDN link** on its own line ("See \[X\](url) on
@@ -340,7 +340,7 @@ Pattern: type-level doc plus per-variant docs:
     }
 
 Variant docs are common in `gleam_http.Method`, `gleam_fetch.FetchError`, and
-gossamer's own `StreamLifecycleError` / `BufferError`. Use them whenever each
+gossamer's own `StreamLifecycleError` / `DecoderError`. Use them whenever each
 variant has independently useful semantics.
 
 ### Opaque types
@@ -398,10 +398,10 @@ give Gleam-side use context — when to reach for this binding, how it composes
 with sibling modules, what to call to get started — **without** restating what
 the type doc already says:
 
-    //// The control side of the abort-signal pair. Create a
-    //// controller, pass its [`signal`](#signal) to cancelable
-    //// operations like `fetch_extra.send`, then call
-    //// [`abort`](#abort) to cancel them.
+    //// Cancellation for asynchronous work. Call [`new`](#new) for a
+    //// signal and its abort function, pass the signal to cancelable
+    //// operations like `fetch_extra.send`, then call the function to
+    //// cancel them.
 
 Avoid: starting the module doc with "A JavaScript `X`..." — that phrasing
 belongs on the anchor type, not the module.
@@ -411,9 +411,8 @@ belongs on the anchor type, not the module.
 `*_extra` modules layer on top of canonical Gleam types. Open with what the
 module adds on top:
 
-    //// Extras for `gleam/string` — Unicode normalization, locale-
-    //// aware comparison and case conversion, code-point
-    //// construction, and UTF-16 well-formedness checks.
+    //// Extras for `gleam/string` — Unicode normalization, locale-aware
+    //// case conversion, and UTF-16 well-formedness checks.
 
 ## Sourcing
 
@@ -439,7 +438,7 @@ JavaScript framing rather than avoid it.
   arbitrary-precision integer."_
 - **Reference JS methods/constructors in backticks** when documenting wrapped
   behavior or equivalences: `Promise.all`, `Symbol.for`, `promise.catch`,
-  `element.setAttribute()`.
+  `AbortSignal.any`.
 
 **Narrow exception** — don't describe **Gleam-side** return values or fields
 using JS-only value names. The Gleam side has its own answer:
@@ -491,13 +490,12 @@ Documenting the wrapped JS behavior is fine (_"`JSON.stringify` throws
 
 ### Anchor type with MDN link
 
-    /// A JavaScript `Response`, the result of a fetch operation or a
-    /// value constructed via the `from_*` constructors.
+    /// A signal that communicates when an operation should be aborted.
     ///
-    /// See [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) on MDN.
+    /// See [AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) on MDN.
     ///
-    @external(javascript, "./response.type.ts", "Response$")
-    pub type Response
+    @external(javascript, "./abort_signal.type.ts", "AbortSignal$")
+    pub type AbortSignal
 
 ### Multi-variant type with per-variant docs
 
@@ -519,23 +517,22 @@ Documenting the wrapped JS behavior is fine (_"`JSON.stringify` throws
 
 ### Getter with `Other(_)`-variant fallback
 
-    /// The HTTP status of the response. Well-known codes return a
-    /// matching `HttpStatus` variant; other codes return
-    /// `http_status.Other(code)`.
+    /// The kind of the entry. Recognized kinds return a matching `Kind`
+    /// variant; other kinds return `OtherKind(name)`.
     ///
-    pub fn status(...)
+    kind: Kind,
 
 ### Bad: restates signature
 
-    /// Returns the response's status.
+    /// The entry's kind.
     ///
-    pub fn status(...)
+    kind: Kind,
 
 ### Bad: inventing an error cause for an over-wrapped `Result`
 
     /// Returns an error if JavaScript decides this is invalid.
     ///
-    pub fn new(...) -> Result(Response, String)
+    pub fn new() -> Result(Blob, String)
 
 If you can't articulate the error cause, the function may be over-wrapped;
 investigate per [Throw detection](./throw-detection.md).

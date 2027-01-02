@@ -10,39 +10,40 @@ links the parameter to the action.
 - **Any single-arg function.** The official ecosystem (`gleam_stdlib`,
   `gleam_http`, `gleam_javascript`, `gleam_fetch`) leaves single-arg parameters
   unlabelled, including noun getters. `string.length(string:)`,
-  `request.path_segments(request:)`, `symbol.description(symbol:)`. Match the
-  dominant ecosystem pattern.
-- **Verbs where the sentence is complete:** `clone(request)`, `reverse(array)`,
-  `close(stream)`.
+  `request.path_segments(request:)`,
+  `gleam/javascript/symbol.description(symbol:)`. Match the dominant ecosystem
+  pattern.
+- **Verbs where the sentence is complete:** `release_lock(reader)`,
+  `reverse(list)`, `close(stream)`.
 - **Predicates:** `is_locked(stream)`, `is_aborted(signal)`.
-- **Constructors and static methods:** `resolve(value)`, `new(url)`.
+- **Constructors and static methods:** `resolve(value)`, `new(uri)`.
 - **Record-field setters** (record-builder shape): positional, no labels.
   `set_host(req: Request(body), host: String)` mirrors `gleam_http`.
 
 ## Label patterns for multi-arg functions
 
-| Pattern                         | Label                    | Example                                                          |
-| ------------------------------- | ------------------------ | ---------------------------------------------------------------- |
-| Idiomatic noun                  | varies                   | `reason(for signal:)`                                            |
-| Collection append               | `to`                     | `append(to headers:, name name:, value value:)`                  |
-| Collection get / delete         | `from`                   | `get(from headers:, name name:)`                                 |
-| Collection has / set            | `in`                     | `has(in headers:, name name:)`                                   |
-| Transform callback              | `with`                   | `map(over array:, with callback:)`                               |
-| Sort / compare callback         | `by`                     | `sort(array:, by compare:)`                                      |
-| Filter predicate                | `keeping`                | `filter(in array:, keeping predicate:)`                          |
-| All / any test                  | `satisfying`             | `every(in array:, satisfying predicate:)`                        |
-| Find predicate                  | `one_that`               | `find(in array:, one_that predicate:)`                           |
-| Continuation callback           | `apply`                  | `promise.then(promise:, apply onfulfilled:)`                     |
-| Fold / reduce                   | `over` / `from` / `with` | `reduce(over array:, from initial:, with callback:)`             |
-| Range start / end               | `from` / `to`            | `slice(blob:, from start:, to end:)`                             |
-| Upper bound (when `to` is used) | `up_to`                  | `copy_within_range(array:, to target:, from start:, up_to end:)` |
-| Positional index                | `at_index`               | `with(array:, at_index index:, value value:)`                    |
-| Base URL                        | `relative_to`            | `url_pattern.parse(pattern:, relative_to base:)`                 |
-| Pattern matching                | `against`                | `url_pattern.matches(pattern:, against input:)`                  |
-| File / exception name           | `named`                  | `file.from_strings(parts:, named name:)`                         |
-| Assertion condition             | `that`                   | `console.log_if_false(that condition:, log data:)`               |
-| Assertion data                  | `log`                    | `console.log_if_false(that condition:, log data:)`               |
-| High-arity attributes           | self-labels              | `encrypt(algorithm algorithm:, key key:, data data:)`            |
+| Pattern                         | Label                    | Example                                                               |
+| ------------------------------- | ------------------------ | --------------------------------------------------------------------- |
+| Idiomatic noun                  | varies                   | `dict.insert(into dict:, for key:, insert value:)`                    |
+| Collection append               | `to`                     | `async_yielder.append(to first:, suffix second:)`                     |
+| Collection get / delete         | `from`                   | `map.get(from map:, key key:)`                                        |
+| Collection has / set            | `in`                     | `map.has(in map:, key key:)`                                          |
+| Transform callback              | `with`                   | `async_yielder.map(over yielder:, with fun:)`                         |
+| Sort / compare callback         | `by`                     | `list.sort(list:, by compare:)`                                       |
+| Filter predicate                | `keeping`                | `async_yielder.filter(yielder:, keeping predicate:)`                  |
+| All / any test                  | `satisfying`             | `async_yielder.all(in yielder:, satisfying predicate:)`               |
+| Find predicate                  | `one_that`               | `async_yielder.find(in haystack:, one_that is_desired:)`              |
+| Continuation callback           | `apply`                  | `result.try(result:, apply fun:)`                                     |
+| Fold / reduce                   | `over` / `from` / `with` | `async_yielder.fold(over yielder:, from initial:, with fun:)`         |
+| Range start / end               | `from` / `to`            | `blob.slice(blob:, from start:, to end:, content_type content_type:)` |
+| Upper bound (when `to` is used) | `up_to`                  | `async_yielder.take(from yielder:, up_to desired:)`                   |
+| Positional index                | `at_index`               | `segmenter.containing(segmenter:, in input:, at_index index:)`        |
+| Base URL                        | `relative_to`            | `url_pattern.parse(pattern:, relative_to base:)`                      |
+| Pattern matching                | `against`                | `url_pattern.matches(pattern:, against input:)`                       |
+| File / exception name           | `named`                  | `file.from_strings(parts:, named name:)`                              |
+| Assertion condition             | `that`                   | `console.log_if_false(that condition:, log data:)`                    |
+| Assertion data                  | `log`                    | `console.log_if_false(that condition:, log data:)`                    |
+| High-arity attributes           | self-labels              | `encrypt(algorithm algorithm:, key key:, data data:)`                 |
 
 Event handlers, stream lifecycle callbacks, and timer callbacks take no label —
 they are passed positionally, named for the role they fill (`handler`, `pull`,
