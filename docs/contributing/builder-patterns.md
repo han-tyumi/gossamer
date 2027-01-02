@@ -31,8 +31,8 @@ The type is a Gleam record carrying its full identity. Setters use
 any) happens at FFI boundaries when consumers send the record through.
 
 Precedent:
-[`gleam/http.Request`](https://hexdocs.pm/gleam_http/gleam/http/request.html),
-[`gleam/http.Response`](https://hexdocs.pm/gleam_http/gleam/http/response.html),
+[`gleam/http/request.Request`](https://hexdocs.pm/gleam_http/gleam/http/request.html),
+[`gleam/http/response.Response`](https://hexdocs.pm/gleam_http/gleam/http/response.html),
 [`wisp.Request`](https://hexdocs.pm/wisp/wisp.html#Request), and gossamer's own
 `fetch_extra.FetchOptions`.
 

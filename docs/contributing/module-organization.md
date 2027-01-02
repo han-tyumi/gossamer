@@ -20,7 +20,7 @@ Grounded in the official
 
 Confirmed empirically across the ecosystem:
 
-- `gleam/http` — `Method` (10 variants and `Other`), `Scheme` (2 variants and
+- `gleam/http` — `Method` (9 variants and `Other`), `Scheme` (2 variants and
   `Other`) live in `gleam/http.gleam` alongside `Header` and other types.
 - `gleam_json` — `DecodeError` (4 variants) lives in `gleam/json.gleam`
   alongside the opaque `Json` type.
@@ -108,18 +108,18 @@ equal footing.
 
 Examples in gossamer:
 
-- **stream** — 8 sibling submodules (readable + writable + transform streams,
-  plus their readers, writers, and controllers) share `StreamLifecycleError`.
-  Structure: `gossamer/stream.gleam` + `gossamer/stream/*`.
-- **encoding** — 3 sibling submodules (`text_decoder` + `text_decoder_stream` +
-  `text_encoder_stream`) share `DecoderError`. Structure:
-  `gossamer/encoding.gleam` + `gossamer/encoding/*`.
+- **stream** — 7 of the 8 sibling submodules (readable + writable + transform
+  streams, the readable and transform controllers, the reader, and the writer)
+  share `StreamLifecycleError`. Structure: `gossamer/stream.gleam` +
+  `gossamer/stream/*`.
+- **encoding** — `text_decoder` + `text_decoder_stream` share `DecoderError`.
+  Structure: `gossamer/encoding.gleam` + `gossamer/encoding/*`.
 - **compression** — 2 sibling submodules (`compression_stream` +
   `decompression_stream`) share the `CompressionFormat` type. Structure:
   `gossamer/compression.gleam` + `gossamer/compression/*`.
-- **crypto** — `crypto/key`, `crypto/subtle`, `crypto/jwk` share `KeyUsage`,
-  `CryptoError`, and the algorithm types. Structure: `gossamer/crypto.gleam` +
-  `gossamer/crypto/*`.
+- **crypto** — `crypto/key`, `crypto/subtle`, `crypto/jwk` share `KeyUsage`. The
+  parent also hosts `CryptoError`, used by `crypto/subtle`, and the algorithm
+  types. Structure: `gossamer/crypto.gleam` + `gossamer/crypto/*`.
 
 Mirrors `gleam/http.Method` exactly: type defined in parent module; submodules
 import.
@@ -167,7 +167,7 @@ CompressionFormat: Deflate | DeflateRaw | Gzip | Brotli
   pair). → Lives in gossamer/compression.gleam (family parent);
   submodules import.
 
-Method: Get | Post | Put | Delete | Other(String)
+Method: Get | Post | Put | Delete | .. | Other(String)
   In ecosystem (gleam_http) — lives with Scheme + other types in
   gleam/http.gleam. Same pattern.
 

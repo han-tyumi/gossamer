@@ -24,7 +24,7 @@ links the parameter to the action.
 
 | Pattern                         | Label                    | Example                                                               |
 | ------------------------------- | ------------------------ | --------------------------------------------------------------------- |
-| Idiomatic noun                  | varies                   | `dict.insert(into dict:, for key:, insert value:)`                    |
+| Idiomatic noun                  | varies                   | `big_int.power(base:, of exponent:)`                                  |
 | Collection append               | `to`                     | `async_yielder.append(to first:, suffix second:)`                     |
 | Collection get / delete         | `from`                   | `map.get(from map:, key key:)`                                        |
 | Collection has / set            | `in`                     | `map.has(in map:, key key:)`                                          |

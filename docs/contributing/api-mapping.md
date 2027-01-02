@@ -36,9 +36,9 @@ property name directly. Subject is always the first argument.
 | `jwk.alg = "x"` | `jwk.set_alg(jwk, value)` | `set_` prefix |
 
 FFI bindings present pure-functional semantics on the Gleam side, even when the
-underlying JS object is mutable (`URL`, `Headers`, `FormData`, etc.). The FFI
-clones the JS object before mutating, returning the clone — matching
-`gleam_fetch/form_data`'s pattern.
+underlying JS object is mutable (`FormData`). The FFI clones the JS object
+before mutating, returning the clone — matching `gleam/fetch/form_data`'s
+pattern.
 
 ## Instance methods
 
@@ -63,11 +63,10 @@ Static methods become module functions. No subject argument.
 
 ## Reserved words
 
-| JS name | Gleam function                         | FFI export |
-| ------- | -------------------------------------- | ---------- |
-| `new`   | `blob.new()`                           | `new_`     |
-| `type`  | `lustre/attribute.type_(control_type)` | —          |
-| `use`   | `jwk.set_use(jwk, use_)`               | —          |
+| JS name  | Gleam function                          | FFI export |
+| -------- | --------------------------------------- | ---------- |
+| `import` | `plinth/browser/window.import_(source)` | `import_`  |
+| `type`   | `lustre/attribute.type_(control_type)`  | —          |
 
 The Gleam function uses `_` suffix only when the name is a Gleam reserved word.
 The FFI export always uses `_` suffix for these.
