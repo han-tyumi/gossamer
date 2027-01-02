@@ -12,7 +12,7 @@ validates, and returns the constructed value (possibly wrapped in `Result`). No
 intermediate `Builder` type.
 
 ```gleam
-pub fn send(
+pub fn sign(
   algorithm algorithm: SignAlgorithm,
   key key: CryptoKey,
   data data: BitArray,
@@ -31,8 +31,8 @@ The type is a Gleam record carrying its full identity. Setters use
 any) happens at FFI boundaries when consumers send the record through.
 
 Precedent:
-[`gleam/http.Request`](https://hexdocs.pm/gleam_http/gleam/http/request.html),
-[`gleam/http.Response`](https://hexdocs.pm/gleam_http/gleam/http/response.html),
+[`gleam/http/request.Request`](https://hexdocs.pm/gleam_http/gleam/http/request.html),
+[`gleam/http/response.Response`](https://hexdocs.pm/gleam_http/gleam/http/response.html),
 [`wisp.Request`](https://hexdocs.pm/wisp/wisp.html#Request), and gossamer's own
 `fetch_extra.FetchOptions`.
 
@@ -240,10 +240,7 @@ pub fn with_on_event(
 ) -> Builder
 pub fn build(builder: Builder) -> Result(WebSocket, WebSocketError)
 
-pub fn send_text(
-  to socket: WebSocket,
-  data data: String,
-) -> Result(Nil, WebSocketError)
+pub fn send_text(socket: WebSocket, data: String) -> Result(Nil, WebSocketError)
 pub fn close(socket: WebSocket) -> Nil
 ```
 
@@ -276,7 +273,7 @@ Multi-byte boundary state across `decode_chunk` calls forces opaqueness.
 
 ```gleam
 pub type TextDecoder  // opaque (holds streaming state)
-pub type Builder {
+pub opaque type Builder {
   Builder(label: String, fatal: Bool, ignore_bom: Bool)
 }
 pub fn new(label: String) -> Builder
@@ -286,7 +283,7 @@ pub fn build(builder: Builder) -> Result(TextDecoder, DecoderError)
 
 pub fn decode_chunk(
   decoder: TextDecoder,
-  input: BitArray,
+  of input: BitArray,
 ) -> Result(String, DecoderError)
 ```
 

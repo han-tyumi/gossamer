@@ -19,7 +19,7 @@ Expose a variant only if:
    naturally express.
 
 Otherwise, default to **one function with all params required**. Users chain via
-`list |> iterator.from_list |> readable_stream.from_iterator`. `gleam_stdlib`'s
+`list |> yielder.from_list |> readable_stream.from_yielder`. `gleam_stdlib`'s
 `string.slice(from, at_index, length)` takes three required params rather than
 splitting into `slice` + `slice_with_length`.
 
@@ -32,20 +32,20 @@ Cross-referenced from `gleam_stdlib`, `gleam_time`, `gleam_http`, `gleam_fetch`,
 `gleam_javascript`, `gleam_json`, `lustre`, `mist`, `glisten`, `plinth`, and
 `wisp`. Every pattern below appears at least twice across those packages.
 
-| Pattern                                                      | Purpose                        | Ecosystem examples                                                                                 |
-| ------------------------------------------------------------ | ------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `from_<type>(x)`, `to_<type>(x)`                             | Typed I/O                      | `bit_array.from_string`, `list.to_dict`                                                            |
-| `from_<format>`, `to_<format>`, `parse_<format>`             | Format-specific I/O            | `timestamp.to_iso8601_string`, `timestamp.parse_rfc3339`, `lustre.element.to_document_string_tree` |
-| `_start` / `_end`, `_first` / `_last`, `_prefix` / `_suffix` | Directional pairs              | `string.drop_start` / `drop_end`, `string.starts_with` / `ends_with`, `list.first` / `last`        |
-| `_while`, `_until`, `_once`                                  | Predicate / count-limited      | `list.take_while`, `list.fold_until`, `string.split_once`                                          |
-| `_at`, `_at_index`                                           | Positional                     | `list.optionally_at`, `array.with(at_index:)`                                                      |
-| `_by_<criterion>`                                            | Criterion variant              | `performance.entries_by_name`, `list.sort(by:)`                                                    |
-| `_and_<param>`                                               | Additional precision component | `timestamp.from_unix_seconds_and_nanoseconds`                                                      |
-| `_<output_kind>`                                             | Output flavor suffix           | `lustre.element.to_string_tree`                                                                    |
-| `key_*`, `try_*`, `index_*`, `base64_*` (prefix)             | Kind-tailored variant          | `list.try_each`, `list.key_filter`, `list.index_fold`                                              |
-| `with_<field>` on `Builder`                                  | Builder setters only           | `mist.with_tls`, `glisten.with_pool_size`                                                          |
-| `set_<field>` on data record                                 | Data-record setters            | `gleam_http.set_body`, `gleam_http.set_header`                                                     |
-| `is_<predicate>`, `is_valid_<thing>`                         | Predicates                     | `bit_array.is_utf8`, `time.is_valid_date`                                                          |
+| Pattern                                                      | Purpose                        | Ecosystem examples                                                                          |
+| ------------------------------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------- |
+| `from_<type>(x)`, `to_<type>(x)`                             | Typed I/O                      | `bit_array.from_string`, `dict.to_list`                                                     |
+| `from_<format>`, `to_<format>`, `parse_<format>`             | Format-specific I/O            | `timestamp.to_rfc3339`, `timestamp.parse_rfc3339`, `lustre.element.to_document_string_tree` |
+| `_start` / `_end`, `_first` / `_last`, `_prefix` / `_suffix` | Directional pairs              | `string.drop_start` / `drop_end`, `string.starts_with` / `ends_with`, `list.first` / `last` |
+| `_while`, `_until`, `_once`                                  | Predicate / count-limited      | `list.take_while`, `list.fold_until`, `string.split_once`                                   |
+| `_at`, `_at_index`                                           | Positional                     | `decode.optionally_at`, `string.slice(at_index:)`                                           |
+| `_by_<criterion>`                                            | Criterion variant              | `performance.entries_by_name`, `list.sort(by:)`                                             |
+| `_and_<param>`                                               | Additional precision component | `timestamp.from_unix_seconds_and_nanoseconds`                                               |
+| `_<output_kind>`                                             | Output flavor suffix           | `lustre.element.to_string_tree`                                                             |
+| `key_*`, `try_*`, `index_*`, `base64_*` (prefix)             | Kind-tailored variant          | `list.try_each`, `list.key_filter`, `list.index_fold`                                       |
+| `with_<field>` on `Builder`                                  | Builder setters only           | `mist.with_tls`, `glisten.with_pool_size`                                                   |
+| `set_<field>` on data record                                 | Data-record setters            | `request.set_body`, `request.set_header`                                                    |
+| `is_<predicate>`, `is_valid_<thing>`                         | Predicates                     | `bit_array.is_utf8`, `calendar.is_valid_date`                                               |
 
 The unifying principle: **every variant suffix or prefix concretely names what
 differs.** Generic `_with_<name>` for "this variant takes an additional `<name>`
@@ -57,13 +57,12 @@ parameter" is not a pattern the ecosystem uses.
 | -------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------- |
 | Empty (zero-arg)                 | `new()`                   | `blob.new()`, `form_data.new()`, `dict.new()`                                                   |
 | Single primary arg               | `new(x)`                  | `array_buffer.new(byte_length)` (returns anchor), `text_decoder.new(label)` (returns `Builder`) |
-| Multiple typed data alternatives | `from_<type>(x)` for each | `blob.from_string`, `blob.from_bytes`, `blob.from_blob`                                         |
-| Format-specific construction     | `from_<format>(x)`        | `uint8_array.from_base64`-style spec helpers                                                    |
+| Multiple typed data alternatives | `from_<type>(x)` for each | `blob.from_string`, `blob.from_bytes`                                                           |
+| Format-specific construction     | `from_<format>(x)`        | `timestamp.from_unix_seconds`                                                                   |
 
 `new` and `from_<type>` are **not mutually exclusive**. `new()` handles the
 empty case; `from_<type>` handles each kind of data. A module can have both —
-`blob.new()` (empty) plus `blob.from_string` / `blob.from_bytes` /
-`blob.from_blob`.
+`blob.new()` (empty) plus `blob.from_string` / `blob.from_bytes`.
 
 The choice between `new(x)` and `from_<type>(x)` is: use `new(x)` when there's
 one sensible single-arg constructor; use `from_<type>(x)` when multiple typed
@@ -87,9 +86,9 @@ the default type or doesn't exist, in which case every variant is `verb_<type>`
 (as above — no `send` without a type suffix).
 
 ```gleam
-form_data.append(form_data, name, value: String)
-form_data.append_bits(form_data, name, value: BitArray)
-form_data_extra.append_file(form_data, name, value: File)
+form_data.append(form_data, key, value: String)
+form_data.append_bits(form_data, key, value: BitArray)
+form_data_extra.append_file(form_data, key, value: File)
 ```
 
 Here `form_data.append` is the base `String` form (in `gleam_fetch`), and
@@ -105,7 +104,7 @@ string.drop_start(string, num_graphemes)
 string.drop_end(string, num_graphemes)
 list.take_while(list, predicate)
 list.fold_until(list, initial, fun)
-list.optionally_at(list, index)
+decode.optionally_at(path, default, inner)
 ```
 
 ### Range parameters
@@ -135,17 +134,18 @@ The `_by_<criterion>` suffix names which attribute differs.
 ## Naming the type segment
 
 The `<type>` portion names the input or output concretely. Usually one word:
-`string`, `bytes`, `blob`, `buffer`, `list`, `iterator`, `url`, `request`.
+`string`, `bytes`, `blob`, `buffer`, `list`, `yielder`, `uri`, `dict`.
 
 When the input type is a `String` but represents something specific (a format,
 encoding, or structured value), use a compound descriptor so the name is
 unambiguous:
 
 ```gleam
-big_int.from_string(value: String) -> Result(BigInt, BigIntError)
+timestamp.parse_rfc3339(input: String) -> Result(Timestamp, Nil)
 ```
 
-Paired with the typed version: `big_int.from_int(value: Int) -> BigInt`.
+Paired with the typed version in `gleam_time`:
+`timestamp.from_unix_seconds(seconds: Int) -> Timestamp`.
 
 ## What we don't do
 
@@ -163,6 +163,7 @@ If the additional parameter is a configuration bundle, use the
 [builder pattern](./builder-patterns.md):
 
 ```gleam
+// gleam/http/response
 response.new(200)
 |> response.set_body(json_string)
 |> response.set_header("content-type", "application/json")
@@ -194,7 +195,7 @@ Gossamer treats **`List(a)` as the canonical input type** for collections. It's
 Gleam's primary data structure, what most Gleam developers reach for.
 
 - Prefer `from_list` over `from_array`.
-- `gossamer/buffer/uint8_array` and similar transit-type modules preserve their
+- `gossamer/uint8_array` and similar transit-type modules preserve their
   JS-shape conversion bridges (e.g., `to_list`, `from_list`) but the canonical
   Gleam path is via the canonical Gleam type (`BitArray` for bytes).
 - No `from_array` variants should exist unless `Array` is the only realistic

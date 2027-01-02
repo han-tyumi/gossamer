@@ -6,68 +6,67 @@ binding authors. The user-facing summary lives in
 
 ## Constructors
 
-| JS pattern              | Gleam pattern                           | Example                               |
-| ----------------------- | --------------------------------------- | ------------------------------------- |
-| `new Foo()`             | `foo.new()`                             | `headers.new()`                       |
-| `new Foo(arg)`          | `foo.new(arg)`                          | `text_decoder.new(label)`             |
-| `new Foo(arg, options)` | `foo.new(arg) \|> foo.set_<field>(...)` | `response.new(200) \|> set_body(...)` |
-| `Foo.from(x)`           | `foo.from_<type>(value)`                | `uint8_array.from_list(…)`            |
+| JS pattern              | Gleam pattern                           | Example                                 |
+| ----------------------- | --------------------------------------- | --------------------------------------- |
+| `new Foo()`             | `foo.new()`                             | `blob.new()`                            |
+| `new Foo(arg)`          | `foo.new(arg)`                          | `text_decoder.new(label)`               |
+| `new Foo(arg, options)` | `foo.new(arg) \|> foo.set_<field>(...)` | `mark.new(name) \|> mark.set_detail(…)` |
+| `Foo.from(x)`           | `foo.from_<type>(value)`                | `uint8_array.from_list(…)`              |
 
 See [Typed variants](./typed-variants.md) for the full constructor-naming
 catalog.
 
 ## Read-only properties (getters)
 
-| JS pattern               | Gleam pattern              | Example                       |
-| ------------------------ | -------------------------- | ----------------------------- |
-| `obj.prop` (non-boolean) | `module.prop(obj)`         | `response.status(resp)`       |
-| `obj.ok` (boolean)       | `module.is_ok(obj)`        | `response.is_ok(resp)`        |
-| `obj.locked` (boolean)   | `module.is_locked(obj)`    | `stream.is_locked(stream)`    |
-| `obj.bodyUsed` (boolean) | `module.is_body_used(obj)` | `response.is_body_used(resp)` |
+| JS pattern                | Gleam pattern               | Example                               |
+| ------------------------- | --------------------------- | ------------------------------------- |
+| `obj.prop` (non-boolean)  | `module.prop(obj)`          | `blob.size(blob)`                     |
+| `obj.aborted` (boolean)   | `module.is_aborted(obj)`    | `abort_signal.is_aborted(signal)`     |
+| `obj.locked` (boolean)    | `module.is_locked(obj)`     | `readable_stream.is_locked(stream)`   |
+| `obj.ignoreBOM` (boolean) | `module.is_ignore_bom(obj)` | `text_decoder.is_ignore_bom(decoder)` |
 
 Boolean properties always get the `is_` prefix. Non-boolean properties use the
 property name directly. Subject is always the first argument.
 
 ## Mutable properties (getter + setter)
 
-| JS pattern           | Gleam pattern                  | Example       |
-| -------------------- | ------------------------------ | ------------- |
-| `url.hostname` (get) | `url.hostname(url)`            | Direct name   |
-| `url.hostname = "x"` | `url.set_hostname(url, value)` | `set_` prefix |
+| JS pattern      | Gleam pattern             | Example       |
+| --------------- | ------------------------- | ------------- |
+| `jwk.alg` (get) | `jwk.alg`                 | Direct name   |
+| `jwk.alg = "x"` | `jwk.set_alg(jwk, value)` | `set_` prefix |
 
 FFI bindings present pure-functional semantics on the Gleam side, even when the
-underlying JS object is mutable (`URL`, `Headers`, `FormData`, etc.). The FFI
-clones the JS object before mutating, returning the clone — matching
-`gleam_fetch/form_data`'s pattern.
+underlying JS object is mutable (`FormData`). The FFI clones the JS object
+before mutating, returning the clone — matching `gleam/fetch/form_data`'s
+pattern.
 
 ## Instance methods
 
-| JS pattern                  | Gleam pattern                  | Example                     |
-| --------------------------- | ------------------------------ | --------------------------- |
-| `headers.append(name, val)` | `headers.append(h, name, val)` | Subject first               |
-| `response.clone()`          | `response.clone(resp)`         | No-arg methods become 1-arg |
-| `promise.then(fn)`          | `promise.then(p, fn)`          | Web-faithful name           |
+| JS pattern                  | Gleam pattern                                   | Example                     |
+| --------------------------- | ----------------------------------------------- | --------------------------- |
+| `channel.postMessage(data)` | `broadcast_channel.post_message(channel, data)` | Subject first               |
+| `reader.releaseLock()`      | `reader.release_lock(reader)`                   | No-arg methods become 1-arg |
+| `collator.compare(a, b)`    | `collator.compare(collator, a, b)`              | Web-faithful name           |
 
 Instance methods become module functions with the subject as the first argument.
 Use the Web API method name, `snake_cased`.
 
 ## Static methods
 
-| JS pattern             | Gleam pattern                          | Example                   |
-| ---------------------- | -------------------------------------- | ------------------------- |
-| `Promise.all(list)`    | `promise.all(list)`                    | Direct name               |
-| `Promise.resolve(val)` | `promise.resolve(val)`                 | Direct name               |
-| `URL.canParse(str)`    | `url.is_valid(str, relative_to: None)` | Boolean gets `is_` prefix |
+| JS pattern                 | Gleam pattern                          | Example                   |
+| -------------------------- | -------------------------------------- | ------------------------- |
+| `AbortSignal.any(signals)` | `abort_signal.any(signals)`            | Direct name               |
+| `AbortSignal.timeout(ms)`  | `abort_signal.timeout(duration)`       | Direct name               |
+| `URL.canParse(str)`        | `url.is_valid(str, relative_to: None)` | Boolean gets `is_` prefix |
 
 Static methods become module functions. No subject argument.
 
 ## Reserved words
 
-| JS name   | Gleam function | FFI export |
-| --------- | -------------- | ---------- |
-| `type`    | `type_()`      | `type_`    |
-| `catch`   | `catch()`      | `catch_`   |
-| `finally` | `finally()`    | `finally_` |
+| JS name  | Gleam function                          | FFI export |
+| -------- | --------------------------------------- | ---------- |
+| `import` | `plinth/browser/window.import_(source)` | `import_`  |
+| `type`   | `lustre/attribute.type_(control_type)`  | —          |
 
 The Gleam function uses `_` suffix only when the name is a Gleam reserved word.
 The FFI export always uses `_` suffix for these.
@@ -140,14 +139,14 @@ Callback parameters are always last (for `use` syntax compatibility).
 
 ## Error handling
 
-| JS behavior             | Gleam return type                 | Example                                             |
-| ----------------------- | --------------------------------- | --------------------------------------------------- |
-| Returns value           | Direct return                     | `url.hostname(url) -> String`                       |
-| Returns nullable        | `Result(a, Nil)`                  | `headers.get(h, name) -> Result(…)`                 |
-| Optional param / field  | `Option(a)`                       | `fn(Option(next))`, `Done(Option(a))`               |
-| Throws (input-driven)   | `Result(a, ModuleError)`          | `url.new(href) -> Result(Uri, UrlError)`            |
-| Promise resolves (safe) | `Promise(a)`                      | Can't reject by design                              |
-| Promise can reject      | `Promise(Result(a, ModuleError))` | `response.text(r) -> Promise(Result(_, BodyError))` |
+| JS behavior             | Gleam return type                 | Example                                                           |
+| ----------------------- | --------------------------------- | ----------------------------------------------------------------- |
+| Returns value           | Direct return                     | `blob.mime_type(blob) -> String`                                  |
+| Returns nullable        | `Result(a, Nil)`                  | `map.get(map, key) -> Result(value, Nil)`                         |
+| Optional param / field  | `Option(a)`                       | `url.parse(…, relative_to: Option(String))`                       |
+| Throws (input-driven)   | `Result(a, ModuleError)`          | `web_socket.build(builder) -> Result(WebSocket, WebSocketError)`  |
+| Promise resolves (safe) | `Promise(a)`                      | Can't reject by design                                            |
+| Promise can reject      | `Promise(Result(a, ModuleError))` | `reader.read(reader) -> Promise(Result(_, StreamLifecycleError))` |
 
 Per-binding typed error variants. See [Throw detection](./throw-detection.md).
 
@@ -155,10 +154,10 @@ Per-binding typed error variants. See [Throw detection](./throw-detection.md).
 
 Helpers that bridge Gleam types are additive alongside the spec-faithful API:
 
-| Pattern                | Naming          | Example                         |
-| ---------------------- | --------------- | ------------------------------- |
-| Convert to Gleam type  | `to_list`, etc. | `headers.to_list(h) -> List(…)` |
-| Bridge from Gleam type | `from_result`   | `promise.from_result(result)`   |
+| Pattern                | Naming            | Example                                   |
+| ---------------------- | ----------------- | ----------------------------------------- |
+| Convert to Gleam type  | `to_list`, etc.   | `uint8_array.to_list(array) -> List(Int)` |
+| Bridge from Gleam type | `from_dict`, etc. | `map.from_dict(dict)`                     |
 
 ## See also
 

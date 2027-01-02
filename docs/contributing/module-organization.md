@@ -20,7 +20,7 @@ Grounded in the official
 
 Confirmed empirically across the ecosystem:
 
-- `gleam/http` — `Method` (10 variants and `Other`), `Scheme` (2 variants and
+- `gleam/http` — `Method` (9 variants and `Other`), `Scheme` (2 variants and
   `Other`) live in `gleam/http.gleam` alongside `Header` and other types.
 - `gleam_json` — `DecodeError` (4 variants) lives in `gleam/json.gleam`
   alongside the opaque `Json` type.
@@ -38,8 +38,9 @@ Confirmed empirically across the ecosystem:
 Split a type into its own module **only** when at least one of:
 
 1. **The type is shared across two or more unrelated top-level modules.**
-   Examples: `KeyUsage` used by `crypto/key`, `crypto/subtle`, AND `crypto/jwk`.
-   Cross-cutting types earn their own module.
+   Examples: `AbortSignal` used by `fetch_extra`, `readable_stream`, AND
+   `writable_stream/default_controller`. Cross-cutting types earn their own
+   module.
 
 2. **The type has its own non-trivial API** — constructors, predicates, parsers,
    transforms. The module is the type's natural home, not a small auxiliary.
@@ -59,14 +60,14 @@ or selections, each carrying no payload (or a uniform payload).
 
 ```gleam
 pub type ReadyState { Connecting  Open  Closing  Closed }
-pub type HttpMethod { Get  Post  Put  Other(String) }
+pub type KeyKind { Public  Private  Secret }
 ```
 
 **Record** — A single-variant type holding structured data fields.
 
 ```gleam
 pub type CloseEvent {
-  CloseEvent(code: Int, reason: String, was_clean: Bool)
+  CloseEvent(code: Int, reason: String, clean: Bool)
 }
 ```
 
@@ -74,9 +75,10 @@ pub type CloseEvent {
 carry different payloads. Used in pattern matching.
 
 ```gleam
-pub type PromiseSettledResult(a) {
-  Fulfilled(value: a)
-  Rejected(reason: Dynamic)
+pub type AbortReason {
+  Default
+  Timeout
+  Reason(value: Dynamic)
 }
 ```
 
@@ -106,18 +108,18 @@ equal footing.
 
 Examples in gossamer:
 
-- **stream** — 8 sibling submodules (readable + writable + transform streams,
-  plus their readers, writers, and controllers) share `StreamLifecycleError`.
-  Structure: `gossamer/stream.gleam` + `gossamer/stream/*`.
-- **encoding** — 3 sibling submodules (`text_decoder` + `text_decoder_stream` +
-  `text_encoder_stream`) share `DecoderError`. Structure:
-  `gossamer/encoding.gleam` + `gossamer/encoding/*`.
+- **stream** — 7 of the 8 sibling submodules (readable + writable + transform
+  streams, the readable and transform controllers, the reader, and the writer)
+  share `StreamLifecycleError`. Structure: `gossamer/stream.gleam` +
+  `gossamer/stream/*`.
+- **encoding** — `text_decoder` + `text_decoder_stream` share `DecoderError`.
+  Structure: `gossamer/encoding.gleam` + `gossamer/encoding/*`.
 - **compression** — 2 sibling submodules (`compression_stream` +
   `decompression_stream`) share the `CompressionFormat` type. Structure:
   `gossamer/compression.gleam` + `gossamer/compression/*`.
-- **crypto** — `crypto/key`, `crypto/subtle`, `crypto/jwk` share `KeyUsage`,
-  `CryptoError`, and the algorithm types. Structure: `gossamer/crypto.gleam` +
-  `gossamer/crypto/*`.
+- **crypto** — `crypto/key`, `crypto/subtle`, `crypto/jwk` share `KeyUsage`. The
+  parent also hosts `CryptoError`, used by `crypto/subtle`, and the algorithm
+  types. Structure: `gossamer/crypto.gleam` + `gossamer/crypto/*`.
 
 Mirrors `gleam/http.Method` exactly: type defined in parent module; submodules
 import.
@@ -156,17 +158,16 @@ EncryptAlgorithm: EncryptAesCbc(iv:) | EncryptAesGcm(iv:, ..) |
   Used only by crypto/subtle.encrypt / decrypt → keep in
   crypto/subtle.gleam.
 
-KeyUsage: Encrypt | Decrypt | Sign | Verify | DeriveKey | DeriveBits |
-  WrapKey | UnwrapKey
-  Used by crypto/key, crypto/subtle, AND crypto/jwk (3 unrelated
-  modules) → own module.
+AbortSignal: opaque, produced by new | abort | any | timeout
+  Used by fetch_extra, readable_stream, AND
+  writable_stream/default_controller (unrelated consumers) → own module.
 
 CompressionFormat: Deflate | DeflateRaw | Gzip | Brotli
   Shared across compression_stream + decompression_stream (sibling
   pair). → Lives in gossamer/compression.gleam (family parent);
   submodules import.
 
-Method: Get | Post | Put | Delete | Other(String)
+Method: Get | Post | Put | Delete | .. | Other(String)
   In ecosystem (gleam_http) — lives with Scheme + other types in
   gleam/http.gleam. Same pattern.
 
@@ -175,7 +176,7 @@ StreamLifecycleError: Locked | Closed | Errored(reason:) |
   Shared across the stream-family submodules. → Lives in
   gossamer/stream.gleam (family parent); submodules import.
 
-CloseEvent: CloseEvent(code:, reason:, was_clean:)
+CloseEvent: CloseEvent(code:, reason:, clean:)
   Used only by web_socket → keep in web_socket.gleam.
 
 ArrayBuffer / Uint8Array
